@@ -79,3 +79,13 @@ def test_accepts_only_expected_database_state() -> None:
     validate_tables(set())
     validate_tables(EXPECTED_TABLES)
     validate_empty((False,))
+
+
+def test_competition_tables_are_explicitly_allowed() -> None:
+    assert {
+        "competitions_competition",
+        "competitions_competitionlifecycleevent",
+    } <= EXPECTED_TABLES
+    validate_tables(
+        {"competitions_competition", "competitions_competitionlifecycleevent"}
+    )

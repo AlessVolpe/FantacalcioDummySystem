@@ -63,6 +63,8 @@ def django_db_setup(django_db_blocker: DjangoDbBlocker) -> Iterator[None]:
                     "accounts_user",
                     "accounts_accounttoken",
                     "accounts_auththrottle",
+                    "competitions_competition",
+                    "competitions_competitionlifecycleevent",
                     "auth_group",
                     "django_admin_log",
                     "django_session",

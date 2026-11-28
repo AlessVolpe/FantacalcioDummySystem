@@ -1,7 +1,8 @@
 # Competition management foundations (0.3.0)
 
-**Status:** agreed design; implementation pending. This is the application
-contract, not a claim that models, migrations or API routes already exist.
+**Status:** PR 1 introduces competition persistence and owner-scoped services.
+Team, calendar, score, rule, revision, import and REST implementation remain
+pending; the wider application contract below is the agreed design.
 See [ADR 0010](../adr/0010-competition-ownership-and-lifecycle.md),
 [ADR 0011](../adr/0011-competition-data-and-revisions.md) and
 [ADR 0012](../adr/0012-authorized-competition-import.md).
@@ -79,6 +80,58 @@ and existing validation responses for malformed fields. Source version increases
 only on a committed source/lifecycle change; revision creation itself does not
 change source content. Final endpoint shapes and concurrency tokens belong to
 implementation PRs and must be documented in OpenAPI.
+
+## PR 1: persistence and ownership
+
+`Competition` uses an application-issued UUIDv4 and protected owner reference.
+The starting year is an integer; `season_label` derives `YYYY/YYYY+1`.
+The earliest supported season is 1988/1989, based on
+[Riccardo Albini's account of the first Serie A league](https://www.fantacalcio.it/blogs/esclusive/30_11_2012/come-inventai-il-fanta-calcio-intervista-a-riccardo-albini-165805)
+and the [original league's archive](https://fantagocciadoro.altervista.org/history.htm).
+The database permits 1988–9998; the service permits at most the UTC current
+calendar year plus one, capped at 9998, to allow preparation for the next
+season without changing migrations annually. These are application bounds,
+not a claim that data are available for every supported season.
+
+Names are 1–150 Unicode characters after trimming; optional descriptions are
+limited to 2,000 characters. Duplicate names are allowed even for one owner and
+season. Reject invalid Unicode and embedded NULs at the service boundary.
+The database enforces nonempty name, field lengths, season bounds, positive
+source versions, lifecycle vocabulary and archive timestamp consistency.
+
+Create only drafts, initially at source version 1. PR 1 provides owner-scoped
+list/read, draft creation and metadata editing, archive, and draft deletion.
+The full transition policy is defined now; activation, completion and reopening
+are not exposed until complete domain validation exists. A draft's season can
+be corrected before activation. Archived competitions are terminal and readable.
+No REST resource or competition admin registration is introduced.
+
+Call services with a trusted authenticated actor UUID (never an owner ID chosen
+by an untrusted payload). Check the actor's persisted active/verified state.
+Queries filter on owner; missing and foreign IDs raise the same domain failure.
+There is no staff or superuser bypass. The list service returns an ordered
+owner-scoped queryset for read-only use by future pagination; application
+callers must not mutate it directly.
+
+All mutations are atomic and lock the account row before the competition row.
+The account lock coordinates writes with account disablement. Subsequent child
+services must preserve this lock order. Require the expected positive source
+version on update, archive and delete; compare it after acquiring the lock.
+Reject stale or exhausted versions without mutation. A normalized no-op does
+not modify timestamps or increment the version. Map domain access, not-found,
+validation and conflict errors to the established HTTP conventions in PR 5.
+
+`CompetitionLifecycleEvent` records creation and state transitions with actor,
+previous/new state, source version, UTC timestamp and an optional reason (up to
+500 characters). Creation is version 1; later transitions occupy unique source
+versions and may have gaps due to ordinary metadata changes. Source and event
+writes commit or roll back together. Events are append-only through application
+services; there is no independent event update/delete interface. This is not a
+privileged database tamper-proof log. Permitted hard deletion of a draft removes
+its events with it; this differs from immutable research revisions in PR 4.
+The revision model does not yet exist, so PR 4 must add the no-revisions deletion
+check under the same aggregate lock and protect revision parent references before
+exposing snapshot creation. No other lifecycle operations bypass that lock.
 
 ## Snapshot invariants
 

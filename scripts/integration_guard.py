@@ -5,7 +5,7 @@
 from scripts.provision_test_database import TEST_DATABASE_MARKER
 
 TEST_SETTINGS = "fantacalciodummysystem.config.settings.testing"
-# Only the current foundation schema is permitted in the dedicated database.
+# Only the current application schema is permitted in the dedicated database.
 EXPECTED_TABLES = {
     "accounts_accounttoken",
     "accounts_auththrottle",
@@ -15,6 +15,8 @@ EXPECTED_TABLES = {
     "auth_group",
     "auth_group_permissions",
     "auth_permission",
+    "competitions_competition",
+    "competitions_competitionlifecycleevent",
     "django_admin_log",
     "django_content_type",
     "django_migrations",
