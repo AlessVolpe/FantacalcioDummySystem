@@ -2,6 +2,7 @@
 
 **Status:** proposed implementation structure. Names and relationships are
 logical, not Django model definitions, table names or frozen HTTP contracts.
+The agreed 0.3.0 design is detailed in [competition architecture](competitions.md).
 
 ## Application modules
 
@@ -65,6 +66,6 @@ implementation need a dedicated lifecycle design before real data is stored.
 - Keep complete rules or explicitly use native defaults. Record the effective
   configuration; do not silently replace missing fields with guesses.
 
-Refer to [CRD JSON CLI v1](https://github.com/AlessVolpe/CentralRankingDogma/blob/master/docs/integration/json-cli-v1.md)
+Refer to [CRD JSON CLI v1](https://github.com/AlessVolpe/CentralRankingDogma/blob/v3.1.4/docs/integration/json-cli-v1.md)
 for authoritative bounds, field names and semantics. See also
 [ADR 0003](../adr/0003-persistence-strategy.md).

@@ -35,7 +35,7 @@
 
 ---
 
-**Current development status:** The 0.2.0 backend foundations are implemented and verified locally and in Linux/Windows CI; see the [backend acceptance record](docs/verification/backend-0.2.0.md). Source prerelease publication is governed by the [automatic release workflow](docs/releasing.md). The native engine is developed independently in [Central Ranking Dogma](https://github.com/AlessVolpe/CentralRankingDogma). The original Java implementation is preserved in [FantacalcioDummySystem-Deprecated](https://github.com/AlessVolpe/FantacalcioDummySystem-Deprecated). The architecture and application capabilities described below represent the intended direction of the rewrite, not an already operational web service.
+**Current development status:** The 0.2.0 backend foundations are implemented and verified locally and in Linux/Windows CI; see the [backend acceptance record](docs/verification/backend-0.2.0.md). The [v0.2.0 source prerelease](https://github.com/AlessVolpe/FantacalcioDummySystem/releases/tag/v0.2.0) is published; the current milestone is [competition management](docs/architecture/competitions.md). The native engine is developed independently in [Central Ranking Dogma](https://github.com/AlessVolpe/CentralRankingDogma). The original Java implementation is preserved in [FantacalcioDummySystem-Deprecated](https://github.com/AlessVolpe/FantacalcioDummySystem-Deprecated). The architecture and application capabilities described below represent the intended direction of the rewrite, not an already operational web service.
 
 ## The vision
 
@@ -83,7 +83,7 @@ flowchart TB
     CLI --> CRD
 ```
 
-The diagram describes the **planned application architecture**. The native `crd-json` adapter is already implemented upstream; Django initialization is present, while the REST API, React and background-processing layers remain planned.
+The diagram describes the **planned application architecture**. The native `crd-json` adapter is already implemented upstream; Django and the initial REST API are implemented; competition resources, React and background processing remain planned.
 
 | Component | Responsibility | Repository |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ Explore the [application architecture](docs/architecture/system.md), [logical mo
 
 ## Development status
 
-The repository foundations (0.1.1) and backend implementation (0.2.0) milestones are complete. Each post-merge CI platform passed 292 tests with 98% combined coverage. The next implementation milestone is 0.3.0 (Competition management). The 0.2.0 source prerelease requires successful release-revision verification; this baseline is not a functional research web service.
+The repository foundations (0.1.1) and backend implementation (0.2.0) milestones are complete. Each post-merge CI platform passed 292 tests with 98% combined coverage. The current implementation milestone is 0.3.0 (Competition management). The 0.2.0 source prerelease passed automatic release verification; this baseline is not a functional research web service.
 
 - [x] Establish the separate Python repository and `uv` project scaffold.
 - [x] Preserve the previous Java implementation in a separate repository.

@@ -1,10 +1,8 @@
 # Backend foundations acceptance: 0.2.0
 
-**Status:** backend implementation accepted. All six implementation PRs are
-merged and the post-merge candidate passed local and Linux/Windows CI
-verification. The release closure advances the package to 0.2.0. Publication
-is subject to successful automatic verification of the release revision;
-this record does not assert that the tag or prerelease already exists.
+**Status:** complete. All six implementation PRs and closure PR #15 are merged.
+The implementation candidate and exact release revision passed verification.
+The v0.2.0 source prerelease was published on 2026-11-28.
 
 ## Baseline
 
@@ -134,8 +132,8 @@ All seven required checks passed against that exact implementation revision.
 | Release metadata validation | Passed | [Job log](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46153497579/job/141004994381) |
 
 Release publication was correctly skipped for this implementation revision:
-its application version remained 0.1.1. The closure revision will trigger the
-existing release workflow after merging the explicit version increase.
+its application version remained 0.1.1. The subsequent closure revision
+triggered the existing release workflow by increasing the package version.
 
 ### Implementation acceptance matrix
 
@@ -150,7 +148,7 @@ existing release workflow after merging the explicit version increase.
 | Combined coverage | 98% on both platforms and in the maintainer's local report |
 | Dependency audits, secret scan, commit and release metadata checks | All passed; see exact job references above |
 | Implementation acceptance | Complete |
-| Release-revision verification, exact-commit tag and source prerelease | Required by automatic release workflow; not yet attested by this record |
+| Release-revision verification, exact-commit tag and source prerelease | Passed; see release closure evidence below |
 
 ### Reproducible baseline
 
@@ -200,13 +198,17 @@ not evidence of defects or grounds for claiming complete security coverage.
 
 ### Release closure
 
-The implementation baseline above is distinct from the future release commit.
-The closure PR changes only version metadata and documentation. Its required
-checks must pass before merging. On merge, the automatic release workflow
-must repeat quality, commit and security verification, then create the
-`v0.2.0` tag at the verified release SHA and publish a source prerelease.
-Use the [release procedure](../releasing.md); do not manually move tags or
-claim publication on the basis of the implementation checks alone.
+The implementation baseline above is distinct from the release commit.
+Closure [#15](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/15)
+was squash-merged at [`6e0609be3388ae05ca40d1bd91893eb68b6ccd82`](https://github.com/AlessVolpe/FantacalcioDummySystem/commit/6e0609be3388ae05ca40d1bd91893eb68b6ccd82).
+The version-only metadata and documentation changes passed all required checks.
+The [automatic release run](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46155074127)
+passed all eight jobs, including both quality jobs, both dependency audits,
+secret scanning, scoped commits, release metadata and publication.
+The lightweight `v0.2.0` tag points to that exact merge commit; the
+[GitHub source prerelease](https://github.com/AlessVolpe/FantacalcioDummySystem/releases/tag/v0.2.0)
+was published at 14:32:52 UTC on 2026-11-28. It is not a draft or a stable
+release. The published tag and its acceptance baseline must not be rewritten.
 
 ## Deferred operational and domain requirements
 
