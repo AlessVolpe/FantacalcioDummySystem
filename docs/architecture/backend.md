@@ -1,8 +1,9 @@
 # Backend foundations
 
-**Status:** Django initialization, secret isolation, PostgreSQL persistence,
-authentication and REST API foundations are implemented and merged. Milestone-wide
-[backend verification](../verification/backend-0.2.0.md) is in progress.
+**Status:** 0.2.0 backend implementation complete and verified. Django,
+secret isolation, PostgreSQL persistence, authentication and REST API
+foundations are merged; [backend acceptance](../verification/backend-0.2.0.md)
+records passing local and Linux/Windows CI results.
 See [authentication](authentication.md) and [REST API](rest-api.md).
 
 See [ADR 0006](../adr/0006-backend-stack.md),
@@ -155,7 +156,8 @@ native Windows binaries with a checked SHA-256. No SQLite substitution is
 supported. The reusable CI interface includes database verification and combined
 branch coverage in release quality jobs. Use Django system/deployment checks,
 strict typing and OpenAPI schema validation alongside quality/security workflows.
-See the [milestone acceptance procedure](../verification/backend-0.2.0.md).
+See the [milestone acceptance record](../verification/backend-0.2.0.md) for
+the verified revision, reproduction commands and measured coverage baseline.
 
 Celery, Redis, native execution, competition models and React remain out of
 scope until their planned implementation milestones.

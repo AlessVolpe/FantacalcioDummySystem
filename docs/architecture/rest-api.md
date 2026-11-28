@@ -1,9 +1,10 @@
 # REST API foundations
 
 **Status:** merged in [#13](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/13);
-milestone-wide [backend verification](../verification/backend-0.2.0.md) is in
-progress. The application package remains at version 0.1.1. API version `v1` is
-independent of application and native wire versions. See
+verified in [#14](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/14)
+and accepted for application version 0.2.0. See the
+[backend acceptance record](../verification/backend-0.2.0.md). API version `v1`
+is independent of application and native wire versions. See
 [ADR 0008](../adr/0008-rest-api.md) and the [authentication contract](authentication.md).
 
 ## Resource conventions

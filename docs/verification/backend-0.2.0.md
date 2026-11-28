@@ -1,9 +1,10 @@
 # Backend foundations acceptance: 0.2.0
 
-**Status:** implementation verification in progress (PR 6). This is the
-acceptance procedure, not a declaration that the candidate has passed. Record
-actual local and CI evidence in the release closure PR. The package remains
-0.1.1 until that PR.
+**Status:** backend implementation accepted. All six implementation PRs are
+merged and the post-merge candidate passed local and Linux/Windows CI
+verification. The release closure advances the package to 0.2.0. Publication
+is subject to successful automatic verification of the release revision;
+this record does not assert that the tag or prerelease already exists.
 
 ## Baseline
 
@@ -16,6 +17,7 @@ The following implementation PRs are merged:
 | [#11](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/11) | PostgreSQL persistence |
 | [#12](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12) | Authentication |
 | [#13](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/13) | REST API foundations |
+| [#14](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/14) | Backend verification and security hardening |
 
 Verification builds on the [backend](../architecture/backend.md),
 [authentication](../architecture/authentication.md),
@@ -111,23 +113,100 @@ HSTS warning `security.W004` (HSTS policy deferred until deployment). Other
 warnings or errors fail the test. The normal security audits and secret scan
 remain required. No production credential, email or remote database is used.
 
-## Acceptance evidence (complete during release closure)
+## Acceptance evidence
 
-| Item | Evidence/status for the PR 6 candidate |
+### Verified implementation revision
+
+The backend verification PR [#14](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/14)
+was squash-merged into `main` at
+[`17bb01dd174d3a98a650ec1e4ed4059b94eec9e4`](https://github.com/AlessVolpe/FantacalcioDummySystem/commit/17bb01dd174d3a98a650ec1e4ed4059b94eec9e4).
+The following post-merge push workflows completed successfully on 2026-11-28.
+All seven required checks passed against that exact implementation revision.
+
+| Required check | Result | Evidence |
+| --- | --- | --- |
+| Python quality (Linux) | Passed | [Job log](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46153497543/job/141004994346) |
+| Python quality (Windows) | Passed | [Job log](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46153497543/job/141004994126) |
+| Dependency audit (Linux) | Passed | [Job log](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46153497560/job/141004994025) |
+| Dependency audit (Windows) | Passed | [Job log](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46153497560/job/141004994259) |
+| Secret scanning | Passed | [Job log](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46153497560/job/141004994297) |
+| Scoped commit validation | Passed | [Job log](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46153497505/job/141004993890) |
+| Release metadata validation | Passed | [Job log](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46153497579/job/141004994381) |
+
+Release publication was correctly skipped for this implementation revision:
+its application version remained 0.1.1. The closure revision will trigger the
+existing release workflow after merging the explicit version increase.
+
+### Implementation acceptance matrix
+
+| Criterion | Evidence/status |
 | --- | --- |
-| Locked environment, Ruff, strict mypy | Pending |
-| Database-free regression and deterministic property tests | Pending |
-| Production settings and deployment checks | Pending |
-| PostgreSQL migration and upgrade verification | Pending |
-| PostgreSQL identity, security, session and API integration tests | Pending |
-| Committed OpenAPI validation and runtime contract | Pending |
-| Combined coverage baseline (Linux and Windows) | Pending |
-| Secret scan, dependency audits, commit and release metadata policy | Pending |
-| Local acceptance and CI workflow links | Pending |
+| Locked environment, formatting, lint and strict mypy | Passed locally and in both quality jobs |
+| Database-free regression and deterministic properties | Passed, 221 tests per CI platform; both Hypothesis profiles passed locally |
+| Production configuration and deployment checks | Passed in database-free regression suite; HSTS warning explicitly allowed |
+| PostgreSQL database guards, fresh and forward migration, preservation and idempotency | Passed in regression and integration suites on both platforms |
+| Identity, session, admin, throttling, recovery and API integration | Passed, 71 integration tests per platform |
+| OpenAPI validation, drift and HTTP contract | Passed in both quality jobs |
+| Combined coverage | 98% on both platforms and in the maintainer's local report |
+| Dependency audits, secret scan, commit and release metadata checks | All passed; see exact job references above |
+| Implementation acceptance | Complete |
+| Release-revision verification, exact-commit tag and source prerelease | Required by automatic release workflow; not yet attested by this record |
 
-Record actual test totals, both coverage reports and immutable commit/workflow
-references at closure. An acceptance record must not be marked complete merely
-because the implementation exists.
+### Reproducible baseline
+
+| Metric | Linux | Windows |
+| --- | ---: | ---: |
+| Database-free tests passed | 221 | 221 |
+| PostgreSQL integration tests passed | 71 | 71 |
+| Total tests passed | 292 | 292 |
+| Strict mypy source files checked | 73 | 73 |
+| Application statements | 970 | 970 |
+| Executed statements | 955 | 955 |
+| Missing statements | 15 | 15 |
+| Statement coverage | 98.45% | 98.45% |
+| Branch destinations | 198 | 198 |
+| Partial branches | 7 | 7 |
+| Combined statement and branch coverage (reported) | 98% | 98% |
+
+The maintainer's Windows verification used Python 3.13.11, Django 5.2.19,
+Hypothesis 6.170.23 and the PostgreSQL 19 testing profile. Ruff, strict mypy,
+both Hypothesis profiles and full regression/integration execution passed
+locally. The local combined report progressed from 88% to 98% after adding
+focused admin, throttle, lifecycle, HTTP and entry-point tests. The final
+local coverage totals match both CI jobs. Coverage.py's combined percentage
+is not a standalone branch coverage rate; the reported branch destination
+and partial branch counts are preserved separately. No numerical gate or
+coverage exclusion is introduced by closure.
+
+The [post-merge Python quality run](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/46153497543)
+produced XML and HTML reports in these artifacts:
+
+| Platform | Artifact name | Artifact ID |
+| --- | --- | ---: |
+| Linux | `backend-coverage-ubuntu-latest-1` | 15267140471 |
+| Windows | `backend-coverage-windows-latest-1` | 15266901672 |
+
+Artifacts were available when the acceptance evidence was collected. Their
+retention is 14 days under the existing CI policy; workflow logs are also
+subject to GitHub retention. Commit and workflow identifiers are durable
+references, not a promise of indefinite log/artifact availability. The
+numerical results are recorded here independently of those retention periods.
+
+Residual uncovered code includes registration integrity-error recovery,
+manager and session defensive paths, password-change throttle exhaustion,
+pagination schema generation, generic Problem Details fallback and an API
+user-type check. These are recorded as future regression opportunities,
+not evidence of defects or grounds for claiming complete security coverage.
+
+### Release closure
+
+The implementation baseline above is distinct from the future release commit.
+The closure PR changes only version metadata and documentation. Its required
+checks must pass before merging. On merge, the automatic release workflow
+must repeat quality, commit and security verification, then create the
+`v0.2.0` tag at the verified release SHA and publish a source prerelease.
+Use the [release procedure](../releasing.md); do not manually move tags or
+claim publication on the basis of the implementation checks alone.
 
 ## Deferred operational and domain requirements
 

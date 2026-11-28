@@ -1,8 +1,9 @@
 # ADR 0009: Secret isolation and database access control
 
-**Status:** Accepted 2026-11-24; local settings, scanning and real PostgreSQL
-provisioning verified on Linux and Windows CI; production privilege verification
-remains pending.
+**Status:** Accepted 2026-11-24; local settings, scanning, PostgreSQL
+provisioning, guard rejection paths and synthetic production configuration
+verified in Linux/Windows CI, including #14. Live production privilege
+verification remains pending.
 
 ## Context
 
