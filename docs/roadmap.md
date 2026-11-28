@@ -32,8 +32,8 @@ Routine GitHub Actions dependency maintenance also landed in
 - The closure PR must pass the required checks before merging. Tag `v0.1.1`
   only after successful verification of the merged release commit.
 
-The current implementation milestone is **0.2.0: Backend foundations**.
-See the [changelog](../CHANGELOG.md) for the foundation release record.
+The next implementation milestone is **0.3.0: Competition management**.
+See the [changelog](../CHANGELOG.md) for the foundation release records.
 
 ## Implementation milestones
 
@@ -51,32 +51,37 @@ See the [changelog](../CHANGELOG.md) for the foundation release record.
 
 ## 0.2.0: Backend foundations
 
-**Status:** in progress; architecture selected; Django initialized; PostgreSQL
-persistence verified and merged in [#11](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/11).
-Authentication verified and merged in [#12](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12).
-REST API foundations merged in [#13](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/13).
-Milestone-wide [backend verification](verification/backend-0.2.0.md) is in progress (PR 6).
+**Status:** implementation complete and verified. All six implementation PRs
+are merged; the [backend acceptance record](verification/backend-0.2.0.md)
+records the post-merge candidate and passing CI evidence. Publication of the
+0.2.0 source prerelease is subject to successful automatic release verification.
 
-| PR (milestone sequence) | Deliverable | Acceptance criteria |
-| --- | --- | --- |
-| 1 | Architecture | ADRs 0006–0008 reviewed and merged |
-| 2 | Django initialization | Django 5.2 LTS, settings, management commands, custom email/UUID user model and initial migration; database-free checks; real PostgreSQL migration verification in PR 3 |
-| 3 | Persistence | PostgreSQL Compose, host uv workflow, migration and real database tests; CI and reusable release workflows provision PostgreSQL on supported runners |
-| 4 | Authentication | Public registration, verification, recovery, login/logout, session and CSRF checks, access controls and abuse protection |
-| 5 | API foundations | Versioned REST resources, OpenAPI, consistent errors, bounded pagination, health checks and explicit permissions |
-| 6 | Backend verification | Fresh/forward migrations, migration drift checks, strict typing, security settings, deterministic property tests, integration tests and combined branch coverage on Linux and Windows, updated documentation |
-| Closure | Release | Changelog, actual acceptance evidence, version bump and automatic v0.2.0 release |
+| PR (milestone sequence) | Deliverable | Acceptance criteria | Status |
+| --- | --- | --- | --- |
+| 1 | Architecture | ADRs 0006–0008 reviewed and merged | [#8](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/8) merged |
+| 2 | Django initialization | Django 5.2 LTS, settings, management commands, custom email/UUID user model and initial migration; database-free checks; real PostgreSQL migration verification in PR 3 | [#9](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/9) merged |
+| 3 | Persistence | PostgreSQL Compose, host uv workflow, migration and real database tests; CI and reusable release workflows provision PostgreSQL on supported runners | [#11](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/11) merged |
+| 4 | Authentication | Public registration, verification, recovery, login/logout, session and CSRF checks, access controls and abuse protection | [#12](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12) merged |
+| 5 | API foundations | Versioned REST resources, OpenAPI, consistent errors, bounded pagination, health checks and explicit permissions | [#13](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/13) merged |
+| 6 | Backend verification | Fresh/forward migrations, migration drift checks, strict typing, security settings, deterministic property tests, integration tests and combined branch coverage on Linux and Windows, updated documentation | [#14](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/14) merged |
+| Closure | Release | Changelog, actual acceptance evidence, version bump and automatic v0.2.0 release | Publication subject to [release verification](releasing.md) |
 
-Keep version 0.1.1 until milestone closure. Coordinate the database-dependent
-checks in PRs 2 and 3 so no intermediate merge breaks the existing CI gates:
-introduce required PostgreSQL provisioning before enabling tests that need it.
+The verified candidate passed 292 tests with 98% combined coverage on each
+platform. The release closure advances the application package from 0.1.1 to
+0.2.0 without introducing additional functionality.
 Track the Django 6.2 LTS upgrade as a priority when stable and compatible,
 independent of the milestone sequence ([ADR 0006](adr/0006-backend-stack.md)).
 
+## 0.3.0: Competition management
+
+**Status:** next implementation milestone; detailed PR sequencing is to be
+planned separately after the backend release. The exit criteria remain those
+listed in the implementation milestone table above.
+
 ## Before implementation
 
-Resolve remaining identity implementation details in 0.2.0; competition lifecycle,
-access roles and authorized import formats in 0.3.0; supported native artifact
+Resolve competition lifecycle, access roles and authorized import formats in
+0.3.0; supported native artifact
 and schema compatibility in 0.4.0; broker, retries, quotas and retention in
 0.5.0. Publication and anonymization requirements must be considered in the
 data model early, even if public endpoints are deferred. Do not install all

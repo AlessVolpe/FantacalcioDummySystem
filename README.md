@@ -35,7 +35,7 @@
 
 ---
 
-**Current development status:** Django, PostgreSQL persistence, authentication and REST API foundations are implemented and verified in their respective PRs; milestone-wide [backend verification](docs/verification/backend-0.2.0.md) is in progress. The native engine is developed independently in [Central Ranking Dogma](https://github.com/AlessVolpe/CentralRankingDogma). The original Java implementation is preserved in [FantacalcioDummySystem-Deprecated](https://github.com/AlessVolpe/FantacalcioDummySystem-Deprecated). The architecture and application capabilities described below represent the intended direction of the rewrite, not an already operational web service.
+**Current development status:** The 0.2.0 backend foundations are implemented and verified locally and in Linux/Windows CI; see the [backend acceptance record](docs/verification/backend-0.2.0.md). Source prerelease publication is governed by the [automatic release workflow](docs/releasing.md). The native engine is developed independently in [Central Ranking Dogma](https://github.com/AlessVolpe/CentralRankingDogma). The original Java implementation is preserved in [FantacalcioDummySystem-Deprecated](https://github.com/AlessVolpe/FantacalcioDummySystem-Deprecated). The architecture and application capabilities described below represent the intended direction of the rewrite, not an already operational web service.
 
 ## The vision
 
@@ -101,8 +101,8 @@ Explore the [application architecture](docs/architecture/system.md), [logical mo
 | --- | --- | --- |
 | Python runtime | [Python](https://www.python.org/) | Configured |
 | Project and dependency management | [uv](https://docs.astral.sh/uv/) | Configured |
-| Web backend | [Django 5.2 LTS](https://www.djangoproject.com/) | Initialized |
-| REST API | [Django REST Framework](https://www.django-rest-framework.org/), OpenAPI 3.1 | Merged in #13 |
+| Web backend | [Django 5.2 LTS](https://www.djangoproject.com/) | Verified in Linux/Windows CI |
+| REST API | [Django REST Framework](https://www.django-rest-framework.org/), OpenAPI 3.1 | Verified in Linux/Windows CI |
 | Persistence | [PostgreSQL](https://www.postgresql.org/) | Verified locally and in Linux/Windows CI |
 | Browser authentication | Django sessions, CSRF protection | Verified locally and in CI |
 | Web frontend | [React](https://react.dev/) and [TypeScript](https://www.typescriptlang.org/) | Planned |
@@ -112,7 +112,7 @@ Explore the [application architecture](docs/architecture/system.md), [logical mo
 
 ## Development status
 
-The repository foundations milestone is complete at version 0.1.1. The current implementation milestone is 0.2.0 (Backend foundations). The Django project is initialized, but this baseline is not a functional research web service.
+The repository foundations (0.1.1) and backend implementation (0.2.0) milestones are complete. Each post-merge CI platform passed 292 tests with 98% combined coverage. The next implementation milestone is 0.3.0 (Competition management). The 0.2.0 source prerelease requires successful release-revision verification; this baseline is not a functional research web service.
 
 - [x] Establish the separate Python repository and `uv` project scaffold.
 - [x] Preserve the previous Java implementation in a separate repository.
@@ -127,7 +127,7 @@ The repository foundations milestone is complete at version 0.1.1. The current i
   using the [integration suite](docs/local-postgresql.md#5-run-integration-tests).
 - [x] Verify the [authentication lifecycle](docs/architecture/authentication.md) locally and in CI.
 - [x] Verify the [REST API foundations](docs/architecture/rest-api.md) locally and in CI.
-- [ ] Complete the [backend milestone acceptance](docs/verification/backend-0.2.0.md).
+- [x] Complete [backend implementation acceptance](docs/verification/backend-0.2.0.md).
 - [ ] Finalize implementation-level domain models and API contracts.
 - [ ] Implement competition management and historical data import.
 - [ ] Integrate `crd-json` and background experiment execution.

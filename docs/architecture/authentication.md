@@ -2,8 +2,9 @@
 
 **Status:** verified locally and in Linux/Windows CI; merged in
 [#12](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12). PR #13 integrates
-the [REST API contract](rest-api.md). PR 6 extends session failure-path and cleanup
-verification; see the [milestone acceptance procedure](../verification/backend-0.2.0.md)
+the [REST API contract](rest-api.md). PR [#14](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/14)
+verifies administrative authentication, session failure paths, recovery,
+throttling and cleanup. See the [milestone acceptance record](../verification/backend-0.2.0.md)
 and [ADR 0007](../adr/0007-identity-and-authentication.md).
 
 ## Identity and registration
@@ -165,5 +166,6 @@ uv run --locked --env-file .env.testing pytest -m integration --ds=fantacalciodu
 The dedicated integration fixture checks migration drift before migrating.
 Exercise registration, replay, expiration, session rotation/expiration,
 recovery and password changes, CSRF, throttles and concurrent token consumption.
-Verify both Linux and Windows CI before merging. The application version
-remains 0.1.1 until milestone closure.
+Verify both Linux and Windows CI before merging. The 0.2.0 implementation
+baseline passed these checks on both platforms; see the
+[acceptance record](../verification/backend-0.2.0.md).

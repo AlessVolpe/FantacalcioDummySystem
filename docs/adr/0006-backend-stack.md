@@ -1,7 +1,8 @@
 # ADR 0006: Backend technology and persistence
 
 **Status:** Accepted 2026-11-24; Django and PostgreSQL 19 verified in PRs 2–3;
-DRF and OpenAPI merged in #13. Milestone-wide verification is in progress.
+DRF and OpenAPI merged in #13. Backend implementation verified in #14; see
+[0.2.0 acceptance](../verification/backend-0.2.0.md).
 
 ## Context
 

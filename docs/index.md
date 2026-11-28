@@ -5,11 +5,13 @@ layer of the Fantacalcio counterfactual research project. It is the canonical
 application reference; the native mathematical and algorithmic contracts remain
 in [Central Ranking Dogma (CRD)](https://github.com/AlessVolpe/CentralRankingDogma/blob/master/docs/index.md).
 
-**Status:** repository foundations complete (0.1.1); backend foundations (0.2.0)
-are in progress. Django, PostgreSQL, authentication and REST API foundations are
-merged. See the [backend milestone acceptance](verification/backend-0.2.0.md)
-for current verification. The diagrams and module names below describe the
-broader target design, not an inventory of existing Python modules.
+**Status:** repository foundations (0.1.1) and backend implementation (0.2.0)
+complete. Django, PostgreSQL, authentication and REST API foundations passed
+local and Linux/Windows CI verification; see the
+[backend acceptance record](verification/backend-0.2.0.md). Source prerelease
+publication follows [release verification](releasing.md). Competition management
+(0.3.0) is next. The diagrams and module names below describe the broader target
+design, not an inventory of existing Python modules.
 
 ## Reading paths
 

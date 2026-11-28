@@ -5,8 +5,102 @@ are independent of Central Ranking Dogma's version sequence.
 
 ## [Unreleased]
 
-Development of 0.2.0 (Backend foundations) follows the foundation baseline.
-See the [roadmap](docs/roadmap.md) for the intended exit criteria.
+The next implementation milestone is 0.3.0 (Competition management).
+See the [roadmap](docs/roadmap.md) for its intended exit criteria.
+
+## [0.2.0] - Backend foundations
+
+The second foundation milestone establishes a verified Django backend and
+versioned HTTP contract for the future research application. The six
+implementation PRs are merged; source prerelease publication is performed by
+[automatic release verification](docs/releasing.md) after the closure merge.
+This is not a deployed service or a stable application release.
+
+### Added
+
+- Backend stack, identity and REST conventions in ADRs 0006–0008; secret
+  isolation and PostgreSQL role separation in ADR 0009 ([#8][pr8], [#9][pr9],
+  [#11][pr11]).
+- Django 5.2 LTS, separate static/development/testing/production settings,
+  management commands, ASGI and WSGI entry points, a UUID-based custom user
+  model and initial migration ([#9][pr9]).
+- PostgreSQL 19 persistence, native and local Compose provisioning, dedicated
+  test identities and a guarded real-database integration suite; disposable
+  PostgreSQL provisioning on Linux and Windows CI ([#11][pr11]).
+- Email-first registration and verification, login/logout, password recovery
+  and change, own-identity retrieval, restricted Django administration and
+  expired authentication-state cleanup ([#12][pr12]).
+- `/api/v1/` REST foundations using Django REST Framework, own display-name
+  editing, bounded page-number pagination, anonymous liveness and database
+  readiness probes, committed OpenAPI 3.1 and drift checks, and development
+  Swagger UI/ReDoc with self-hosted assets ([#13][pr13]).
+- Hypothesis as a development-only dependency, bounded deterministic
+  database-free properties and an optional exploratory profile; production,
+  migration, session, admin, API and failure-path regression suites
+  ([#14][pr14]).
+
+### Changed
+
+- Preserve Django session authentication while introducing DRF for new REST
+  resources. Replace the initial nested authentication error envelope with RFC
+  9457 Problem Details, retaining stable authentication codes and status
+  semantics. Swagger UI acquires fresh CSRF tokens for unsafe requests
+  ([#13][pr13]).
+- Reject duplicate JSON members, malformed UTF-8, nonstandard constants and
+  non-finite decoded floating-point values; bound request parsing and reject
+  unauthorized writable fields ([#13][pr13], [#14][pr14]).
+- Collect combined statement and branch coverage from database-free and real
+  PostgreSQL suites, with per-platform XML/HTML CI artifacts and no mandatory
+  numerical coverage threshold ([#14][pr14]).
+- Advance application metadata and its locked editable package to 0.2.0;
+  API v1 and native wire versions remain independent. No dependency upgrades
+  or runtime changes are introduced by release closure.
+
+### Security
+
+- Require canonical ASCII email identities, verified active accounts, Django
+  password hashing and validators, single-use expiring token digests and
+  generic email responses ([#9][pr9], [#12][pr12]).
+- Enforce CSRF on unsafe browser requests, database-backed sessions with
+  24-hour inactivity and seven-day absolute limits, session rotation and
+  revocation, and shared per-identity/per-IP throttling; do not trust forwarded
+  client address headers ([#12][pr12], [#14][pr14]).
+- Restrict writable identity fields and administrative operations, disable
+  production email flows and API documentation by default, require explicit
+  production secrets/hosts and secure cookies, and preserve dedicated test
+  database safety checks ([#11][pr11]–[#14][pr14]).
+- Review selected OWASP ASVS 5.0.0 control areas and Django deployment checks;
+  defer HSTS and other deployment-specific acceptance requirements
+  ([#14][pr14]).
+
+### Verification
+
+- All six implementation PRs merged. The post-merge backend candidate
+  `17bb01d` passed all seven required checks on 2026-11-28.
+- Linux and Windows each passed 221 database-free tests and 71 PostgreSQL
+  integration tests, strict mypy for 73 source files and OpenAPI validation.
+  Both dependency audits, secret scanning and commit/release metadata checks
+  also passed.
+- Combined coverage is 98% on both platforms: 955 of 970 statements executed
+  (98.45% statement coverage), 15 missing statements, 198 branch destinations
+  and seven partial branches.
+- Fresh and forward migrations, historical identity preservation and migration
+  idempotency verified against PostgreSQL; no downgrade or reset of the public
+  test schema is needed for upgrade testing.
+- See the [backend acceptance record](docs/verification/backend-0.2.0.md) for
+  the exact verified commit, CI logs, coverage artifact references and deferred
+  requirements. The release revision must still pass automatic verification
+  before publication.
+
+### Limitations
+
+Competition models and resource permissions, native engine integration,
+background experiments, frontend and research/publication interfaces remain
+unimplemented. Production SMTP delivery, timing defenses, distributed abuse
+protection, TLS/proxy/HSTS configuration, runtime database privileges, backups
+and external security assessment remain deferred. Coverage is not proof of
+correctness or ASVS compliance. The legacy CLI still prints its scaffold
+message. The next milestone is 0.3.0 (Competition management).
 
 ## [0.1.1] - Repository foundations
 
@@ -51,3 +145,9 @@ scaffold greeting. This version does not provide a deployable research service.
 [pr4]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/4
 [pr5]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/5
 [pr6]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/6
+[pr8]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/8
+[pr9]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/9
+[pr11]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/11
+[pr12]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12
+[pr13]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/13
+[pr14]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/14

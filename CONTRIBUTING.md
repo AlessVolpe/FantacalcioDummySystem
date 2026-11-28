@@ -17,7 +17,8 @@ Participation is subject to the [Code of Conduct](CODE_OF_CONDUCT.md).
 5. Open a pull request against `main`, describing the motivation, verification,
    limitations and any compatibility or migration implications.
 
-The Django project is initialized; the public application remains pending.
+The Django backend foundations are verified; the public application remains
+pending. See the [backend acceptance record](docs/verification/backend-0.2.0.md).
 See [local PostgreSQL setup](docs/local-postgresql.md) for native and Compose
 setup, provisioning and explicit integration testing. Local quality checks
 and Git hooks remain database-free.

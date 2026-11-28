@@ -1,6 +1,8 @@
 # System architecture
 
-**Status:** target architecture, not implemented in FDS. See the [decision
+**Status:** target architecture. The [0.2.0 backend foundations](backend.md)
+are implemented and verified; the competition, native integration, experiment,
+frontend and deployment layers remain planned. See the [decision
 register](../adr/README.md) for the status of individual choices.
 
 ## System boundaries
@@ -65,7 +67,7 @@ objects referenced by identifier. Public experiment data is an explicit projecti
 not unrestricted access to private competition records. Worker limits and trusted
 paths are enforced independently of the native limits. TLS, secret management,
 backup and restore, monitoring, and operational quotas are deployment acceptance
-criteria, not capabilities of the current scaffold.
+criteria, not operational capabilities of the current backend foundation.
 
 See [module boundaries](modules.md), [data flow](data-flow.md) and
 [ADR 0001](../adr/0001-system-architecture.md).
