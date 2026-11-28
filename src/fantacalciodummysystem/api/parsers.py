@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 import json
+import math
 from collections.abc import Mapping
 from typing import Any
 
@@ -29,6 +30,13 @@ def reject_constant(value: str) -> None:
     raise ValueError("Nonstandard JSON constant")
 
 
+def finite_float(value: str) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("JSON number exceeds the supported finite range")
+    return number
+
+
 class StrictJSONParser(BaseParser):
     media_type = "application/json"
 
@@ -46,6 +54,7 @@ class StrictJSONParser(BaseParser):
                 raw.decode("utf-8"),
                 object_pairs_hook=unique_object,
                 parse_constant=reject_constant,
+                parse_float=finite_float,
             )
         except (ValueError, RecursionError) as exc:
             raise ParseError("Invalid JSON.") from exc

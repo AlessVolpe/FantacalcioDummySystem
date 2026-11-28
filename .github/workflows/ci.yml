@@ -40,8 +40,8 @@ jobs:
         run: uv run --locked mypy
       - name: Validate committed OpenAPI schema
         run: uv run --locked python -m scripts.check_openapi
-      - name: Regression tests and branch coverage
-        run: uv run --locked pytest --cov --cov-report=term-missing
+      - name: Database-free regression and property tests
+        run: uv run --locked pytest --hypothesis-profile=fds-ci --cov --cov-report=
       - name: Download verified PostgreSQL 19 Windows binaries
         if: runner.os == 'Windows'
         shell: pwsh
@@ -62,7 +62,16 @@ jobs:
       - name: Provision disposable PostgreSQL 19
         run: uv run --locked python -m scripts.ci_postgres start
       - name: PostgreSQL integration tests and migrations
-        run: uv run --locked pytest -m integration --ds=fantacalciodummysystem.config.settings.testing
+        run: uv run --locked pytest -m integration --ds=fantacalciodummysystem.config.settings.testing --cov --cov-append --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=html:htmlcov
+      - name: Upload combined branch coverage
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: backend-coverage-${{ matrix.os }}-${{ github.run_attempt }}
+          path: |
+            coverage.xml
+            htmlcov/
+          if-no-files-found: error
+          retention-days: 14
       - name: Stop disposable PostgreSQL
         if: always()
         run: uv run --locked python -m scripts.ci_postgres stop

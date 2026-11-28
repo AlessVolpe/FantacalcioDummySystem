@@ -210,12 +210,14 @@ Do not use `manage.py test`, `--reuse-db`, `--create-db`, or parallel workers fo
 this workflow; the fixture manages the pre-provisioned database directly.
 Keep it dedicated to this suite; if interrupted, inspect and clean only the
 verified disposable database before rerunning. The fixture refuses unexpected
-tables and existing users, groups or sessions.
+tables and existing users, groups or sessions. The forward-upgrade test uses a
+transactionally rolled-back private schema; it never downgrades public tables.
 
 CI uses PostgreSQL 19 in an ephemeral Linux container and a native temporary
 Windows cluster, with generated masked credentials. Both run the same suite;
-the automatic release workflow reuses these checks. Production migration/runtime
-privilege provisioning remains deferred to 0.9.0.
+the automatic release workflow reuses these checks. For combined branch coverage
+and milestone acceptance, see [backend verification](verification/backend-0.2.0.md).
+Production migration/runtime privilege provisioning remains deferred to 0.9.0.
 
 Never run migrations against a database with existing important data during
 this phase.

@@ -35,7 +35,7 @@
 
 ---
 
-**Current development status:** the Django backend, PostgreSQL persistence and authentication are verified locally and in CI; REST API foundations are in implementation. The native engine is developed independently in [Central Ranking Dogma](https://github.com/AlessVolpe/CentralRankingDogma). The original Java implementation is preserved in [FantacalcioDummySystem-Deprecated](https://github.com/AlessVolpe/FantacalcioDummySystem-Deprecated). The architecture and application capabilities described below represent the intended direction of the rewrite, not an already operational web service.
+**Current development status:** Django, PostgreSQL persistence, authentication and REST API foundations are implemented and verified in their respective PRs; milestone-wide [backend verification](docs/verification/backend-0.2.0.md) is in progress. The native engine is developed independently in [Central Ranking Dogma](https://github.com/AlessVolpe/CentralRankingDogma). The original Java implementation is preserved in [FantacalcioDummySystem-Deprecated](https://github.com/AlessVolpe/FantacalcioDummySystem-Deprecated). The architecture and application capabilities described below represent the intended direction of the rewrite, not an already operational web service.
 
 ## The vision
 
@@ -102,7 +102,7 @@ Explore the [application architecture](docs/architecture/system.md), [logical mo
 | Python runtime | [Python](https://www.python.org/) | Configured |
 | Project and dependency management | [uv](https://docs.astral.sh/uv/) | Configured |
 | Web backend | [Django 5.2 LTS](https://www.djangoproject.com/) | Initialized |
-| REST API | [Django REST Framework](https://www.django-rest-framework.org/), OpenAPI 3.1 | Implementation in PR 5 |
+| REST API | [Django REST Framework](https://www.django-rest-framework.org/), OpenAPI 3.1 | Merged in #13 |
 | Persistence | [PostgreSQL](https://www.postgresql.org/) | Verified locally and in Linux/Windows CI |
 | Browser authentication | Django sessions, CSRF protection | Verified locally and in CI |
 | Web frontend | [React](https://react.dev/) and [TypeScript](https://www.typescriptlang.org/) | Planned |
@@ -126,7 +126,8 @@ The repository foundations milestone is complete at version 0.1.1. The current i
 - [x] Verify PostgreSQL 19 persistence and migrations against a real database
   using the [integration suite](docs/local-postgresql.md#5-run-integration-tests).
 - [x] Verify the [authentication lifecycle](docs/architecture/authentication.md) locally and in CI.
-- [ ] Verify the [REST API foundations](docs/architecture/rest-api.md) locally and in CI.
+- [x] Verify the [REST API foundations](docs/architecture/rest-api.md) locally and in CI.
+- [ ] Complete the [backend milestone acceptance](docs/verification/backend-0.2.0.md).
 - [ ] Finalize implementation-level domain models and API contracts.
 - [ ] Implement competition management and historical data import.
 - [ ] Integrate `crd-json` and background experiment execution.

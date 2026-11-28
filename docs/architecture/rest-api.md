@@ -1,9 +1,10 @@
 # REST API foundations
 
-**Status:** implementation in PR 5 of milestone 0.2.0. The application package
-remains at version 0.1.1. API version `v1` is independent of application and native
-wire versions. See [ADR 0008](../adr/0008-rest-api.md) and the [authentication
-contract](authentication.md).
+**Status:** merged in [#13](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/13);
+milestone-wide [backend verification](../verification/backend-0.2.0.md) is in
+progress. The application package remains at version 0.1.1. API version `v1` is
+independent of application and native wire versions. See
+[ADR 0008](../adr/0008-rest-api.md) and the [authentication contract](authentication.md).
 
 ## Resource conventions
 
@@ -17,10 +18,11 @@ explicitly enforce Django CSRF protection; DRF SessionAuthentication alone does
 not protect anonymous requests. Preserve the existing Django auth views and
 CSRF middleware rather than convert the account lifecycle to DRF.
 
-The strict DRF JSON parser accepts UTF-8, rejects duplicate object members and
-nonstandard JSON constants, and bounds input at 16 KiB. Future large import
-endpoints must choose a separate documented bounded parser. Django's legacy
-authentication parser retains its established 400 response for invalid bodies,
+The strict DRF JSON parser accepts UTF-8, rejects duplicate object members,
+nonstandard JSON constants and floating-point overflow into infinity, and
+bounds input at 16 KiB. Future large import endpoints must choose a separate
+documented bounded parser. Django's legacy authentication parser retains its
+established 400 response for invalid bodies,
 including unsupported content types. DRF distinguishes 400 (invalid JSON or
 fields), 413 (oversized JSON) and 415 (unsupported media type). DRF resources
 return 406 when the requested representation is unavailable. Accept
