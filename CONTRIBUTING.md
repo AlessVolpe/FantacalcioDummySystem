@@ -26,8 +26,9 @@ reformatting or generated files.
 
 ## Local quality checks
 
-The `dev` dependency group contains Ruff, mypy, pytest, pytest-cov, pre-commit,
-pytest-django and django-stubs. See the [backend reference](docs/architecture/backend.md#django-initialization)
+The `dev` dependency group contains Ruff, mypy, pytest, pytest-cov, Hypothesis,
+pre-commit, pytest-django and Django/DRF typing stubs. See the
+[backend reference](docs/architecture/backend.md#django-initialization)
 for database-free checks and real-database verification. CI and release quality
 jobs also require the PostgreSQL integration suite on both platforms.
 `uv sync --locked` installs this group by default. To install only runtime
@@ -53,9 +54,12 @@ and narrow, justified suppressions instead of disabling checks globally.
 
 Pytest collects tests from `tests/` against the installed `src/` package. New
 behavior requires tests; prefer deterministic fixtures and regression cases.
-Coverage includes branches as well as statements. There is no numerical
-coverage gate yet: establish one when substantive domain code exists, rather
-than treating the scaffold's coverage as a meaningful quality target.
+Use bounded, database-free Hypothesis properties for input invariants. The
+`fds-ci` profile is deterministic; opt into `fds-explore` for local exploration.
+Coverage includes branches as well as statements. CI combines database-free and
+PostgreSQL coverage and uploads XML and HTML reports on both platforms. There
+is no numerical gate yet. See [backend verification](docs/verification/backend-0.2.0.md)
+for the property profiles, combined coverage commands and acceptance procedure.
 
 Install optional local Git hooks once per clone:
 
@@ -166,8 +170,10 @@ merging if needed. Do not merge unverified changes.
 ## Continuous integration
 
 The [quality workflow](.github/workflows/ci.yml) runs locked installation,
-formatting, linting, strict typing and pytest with coverage on Linux and Windows
-using Python 3.13. The [commit policy workflow](.github/workflows/commit-messages.yml)
+formatting, linting, strict typing, OpenAPI validation, database-free regression
+and deterministic property tests, and PostgreSQL integration tests with combined
+branch coverage on Linux and Windows using Python 3.13.
+The [commit policy workflow](.github/workflows/commit-messages.yml)
 checks PR titles and Git subjects. The [security workflow](.github/workflows/security.yml)
 audits locked runtime and development dependencies on both platforms against
 known vulnerabilities using pip-audit and scans tracked files for secrets in

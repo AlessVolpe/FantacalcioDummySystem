@@ -1,8 +1,10 @@
 # Authentication and account lifecycle
 
 **Status:** verified locally and in Linux/Windows CI; merged in
-[#12](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12). PR 5 integrates
-the [REST API contract](rest-api.md). See [ADR 0007](../adr/0007-identity-and-authentication.md).
+[#12](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12). PR #13 integrates
+the [REST API contract](rest-api.md). PR 6 extends session failure-path and cleanup
+verification; see the [milestone acceptance procedure](../verification/backend-0.2.0.md)
+and [ADR 0007](../adr/0007-identity-and-authentication.md).
 
 ## Identity and registration
 

@@ -1,8 +1,9 @@
 # Backend foundations
 
-**Status:** Django initialization, secret isolation and PostgreSQL persistence
-verified in 0.2.0. Authentication is verified; REST API foundations are in
-implementation. See [authentication](authentication.md) and [REST API](rest-api.md).
+**Status:** Django initialization, secret isolation, PostgreSQL persistence,
+authentication and REST API foundations are implemented and merged. Milestone-wide
+[backend verification](../verification/backend-0.2.0.md) is in progress.
+See [authentication](authentication.md) and [REST API](rest-api.md).
 
 See [ADR 0006](../adr/0006-backend-stack.md),
 [ADR 0007](../adr/0007-identity-and-authentication.md),
@@ -145,15 +146,16 @@ cookie and CSRF configuration must match the actual deployment.
 
 ## Verification approach
 
-Keep pure Python tests separate from tests that need Django or PostgreSQL.
-Run fresh migrations and migration-drift checks against a real PostgreSQL
-instance; test uniqueness, transactions and account lifecycle behavior there.
-CI exercises Python on Linux and Windows with PostgreSQL 19, using a Linux
-container and native Windows binaries with a checked SHA-256. No SQLite
-substitution is supported. The existing reusable CI interface includes database
-verification in release quality jobs. Use Django system checks, strict typing
-and (in the API phase) OpenAPI schema validation alongside quality/security
-workflows.
+Keep database-free deterministic regression and Hypothesis property tests
+separate from tests that require PostgreSQL. Run fresh and forward migrations
+and migration-drift checks against real PostgreSQL; test uniqueness,
+transactions, account lifecycle and session failure paths there. CI exercises
+Python on Linux and Windows with PostgreSQL 19, using a Linux container and
+native Windows binaries with a checked SHA-256. No SQLite substitution is
+supported. The reusable CI interface includes database verification and combined
+branch coverage in release quality jobs. Use Django system/deployment checks,
+strict typing and OpenAPI schema validation alongside quality/security workflows.
+See the [milestone acceptance procedure](../verification/backend-0.2.0.md).
 
 Celery, Redis, native execution, competition models and React remain out of
 scope until their planned implementation milestones.

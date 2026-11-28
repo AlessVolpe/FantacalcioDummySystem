@@ -54,7 +54,8 @@ See the [changelog](../CHANGELOG.md) for the foundation release record.
 **Status:** in progress; architecture selected; Django initialized; PostgreSQL
 persistence verified and merged in [#11](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/11).
 Authentication verified and merged in [#12](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12).
-REST API foundations are in implementation (PR 5).
+REST API foundations merged in [#13](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/13).
+Milestone-wide [backend verification](verification/backend-0.2.0.md) is in progress (PR 6).
 
 | PR (milestone sequence) | Deliverable | Acceptance criteria |
 | --- | --- | --- |
@@ -63,8 +64,8 @@ REST API foundations are in implementation (PR 5).
 | 3 | Persistence | PostgreSQL Compose, host uv workflow, migration and real database tests; CI and reusable release workflows provision PostgreSQL on supported runners |
 | 4 | Authentication | Public registration, verification, recovery, login/logout, session and CSRF checks, access controls and abuse protection |
 | 5 | API foundations | Versioned REST resources, OpenAPI, consistent errors, bounded pagination, health checks and explicit permissions |
-| 6 | Backend verification | Fresh database migrations, migration drift checks, strict typing, security settings, integration tests on Linux and Windows, updated documentation |
-| Closure | Release | Changelog, acceptance evidence, version bump and automatic v0.2.0 release |
+| 6 | Backend verification | Fresh/forward migrations, migration drift checks, strict typing, security settings, deterministic property tests, integration tests and combined branch coverage on Linux and Windows, updated documentation |
+| Closure | Release | Changelog, actual acceptance evidence, version bump and automatic v0.2.0 release |
 
 Keep version 0.1.1 until milestone closure. Coordinate the database-dependent
 checks in PRs 2 and 3 so no intermediate merge breaks the existing CI gates:
