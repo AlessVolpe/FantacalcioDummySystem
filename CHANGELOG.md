@@ -5,8 +5,13 @@ are independent of Central Ranking Dogma's version sequence.
 
 ## [Unreleased]
 
-The next implementation milestone is 0.3.0 (Competition management).
-See the [roadmap](docs/roadmap.md) for its intended exit criteria.
+The current implementation milestone is 0.3.0 (Competition management).
+See the [roadmap](docs/roadmap.md) for its planned PR sequence and exit criteria.
+
+- Record verified v0.2.0 publication and establish competition ownership,
+  source data, immutable revisions and authorized import ADRs.
+- Document the canonical FDS JSON and Fantagazzetta calendar XLSX import
+  scope, without introducing runtime code or dependencies.
 
 ## [0.2.0] - Backend foundations
 
@@ -89,8 +94,8 @@ This is not a deployed service or a stable application release.
   test schema is needed for upgrade testing.
 - See the [backend acceptance record](docs/verification/backend-0.2.0.md) for
   the exact verified commit, CI logs, coverage artifact references and deferred
-  requirements. The release revision must still pass automatic verification
-  before publication.
+  requirements. Closure PR #15 passed release-revision verification and the
+  [v0.2.0 source prerelease](https://github.com/AlessVolpe/FantacalcioDummySystem/releases/tag/v0.2.0) was published on 2026-11-28.
 
 ### Limitations
 

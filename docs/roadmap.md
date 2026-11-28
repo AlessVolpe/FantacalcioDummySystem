@@ -29,10 +29,10 @@ Routine GitHub Actions dependency maintenance also landed in
   [Python quality](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/45402187780),
   [commit policy](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/45402187785),
   [dependency security](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/45402187873).
-- The closure PR must pass the required checks before merging. Tag `v0.1.1`
-  only after successful verification of the merged release commit.
+- Follow the current [automatic release procedure](releasing.md) for releases;
+  do not manually create release tags.
 
-The next implementation milestone is **0.3.0: Competition management**.
+The current implementation milestone is **0.3.0: Competition management**.
 See the [changelog](../CHANGELOG.md) for the foundation release records.
 
 ## Implementation milestones
@@ -51,10 +51,9 @@ See the [changelog](../CHANGELOG.md) for the foundation release records.
 
 ## 0.2.0: Backend foundations
 
-**Status:** implementation complete and verified. All six implementation PRs
-are merged; the [backend acceptance record](verification/backend-0.2.0.md)
-records the post-merge candidate and passing CI evidence. Publication of the
-0.2.0 source prerelease is subject to successful automatic release verification.
+**Status:** complete. All six implementation PRs and closure PR #15 are merged.
+The [backend acceptance record](verification/backend-0.2.0.md) records both the
+verified implementation candidate and the published [v0.2.0 source prerelease](https://github.com/AlessVolpe/FantacalcioDummySystem/releases/tag/v0.2.0).
 
 | PR (milestone sequence) | Deliverable | Acceptance criteria | Status |
 | --- | --- | --- | --- |
@@ -64,7 +63,7 @@ records the post-merge candidate and passing CI evidence. Publication of the
 | 4 | Authentication | Public registration, verification, recovery, login/logout, session and CSRF checks, access controls and abuse protection | [#12](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12) merged |
 | 5 | API foundations | Versioned REST resources, OpenAPI, consistent errors, bounded pagination, health checks and explicit permissions | [#13](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/13) merged |
 | 6 | Backend verification | Fresh/forward migrations, migration drift checks, strict typing, security settings, deterministic property tests, integration tests and combined branch coverage on Linux and Windows, updated documentation | [#14](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/14) merged |
-| Closure | Release | Changelog, actual acceptance evidence, version bump and automatic v0.2.0 release | Publication subject to [release verification](releasing.md) |
+| Closure | Release | Changelog, actual acceptance evidence, version bump and automatic v0.2.0 release | [#15](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/15) merged; published |
 
 The verified candidate passed 292 tests with 98% combined coverage on each
 platform. The release closure advances the application package from 0.1.1 to
@@ -74,15 +73,33 @@ independent of the milestone sequence ([ADR 0006](adr/0006-backend-stack.md)).
 
 ## 0.3.0: Competition management
 
-**Status:** next implementation milestone; detailed PR sequencing is to be
-planned separately after the backend release. The exit criteria remain those
-listed in the implementation milestone table above.
+**Status:** architecture established in the milestone kickoff PR; implementation
+pending. See [competition architecture](architecture/competitions.md),
+[import contract](architecture/competition-import.md) and
+[acceptance procedure](verification/competition-0.3.0.md).
+
+| PR | Deliverable | Acceptance boundary |
+| --- | --- | --- |
+| 0 | Architecture and housekeeping | Record v0.2.0 publication; ADRs 0010–0012 and planned acceptance criteria |
+| 1 | Competition persistence and ownership | Seasonal private competition, lifecycle, owner-scoped service, migrations, extended guarded PostgreSQL fixture |
+| 2 | Teams and original calendar | Stable UUIDs, directed fixtures, explicit league-round and Serie A mappings, participation and cross-competition constraints |
+| 3 | Scores and rules | Exact integer tenths, pending/final semantics, complete rule configuration and validation |
+| 4 | Immutable revisions | Atomic canonical snapshots, provenance, digest, concurrency and immutability guarantees |
+| 5 | REST resources | Owner-scoped reads/writes, lifecycle actions, revisions, pagination, Problem Details, CSRF and generated OpenAPI |
+| 6 | Historical imports | Canonical FDS JSON and the supplied Fantagazzetta calendar XLSX layout, bounded preview/apply, explicit mapping and rollback |
+| 7 | Milestone verification | Fresh/forward migration, concurrency, property and authorization tests, security review and combined coverage |
+| 8 | Release closure | Actual acceptance evidence, documentation, version bump and automatic v0.3.0 publication |
+
+Keep the package at 0.2.0 through implementation. CRD v3.1.4/wire 1.0 is the
+reference for snapshot semantics, not an executable dependency until 0.4.0.
+No native execution, ranking calculations, alternative calendar generation,
+background jobs or frontend implementation belongs to this milestone.
 
 ## Before implementation
 
-Resolve competition lifecycle, access roles and authorized import formats in
-0.3.0; supported native artifact
-and schema compatibility in 0.4.0; broker, retries, quotas and retention in
+Resolve import scoring-basis confirmation and exact implementation details in
+0.3.0; supported native artifact and schema compatibility in 0.4.0; broker,
+retries, quotas and retention in
 0.5.0. Publication and anonymization requirements must be considered in the
 data model early, even if public endpoints are deferred. Do not install all
 future dependencies in the foundation PR.

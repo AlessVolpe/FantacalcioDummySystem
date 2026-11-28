@@ -1,0 +1,71 @@
+# Competition management acceptance: 0.3.0
+
+**Status:** planned verification, not execution evidence. The application
+remains 0.2.0 until the release closure PR. The baseline is the published
+[v0.2.0](https://github.com/AlessVolpe/FantacalcioDummySystem/releases/tag/v0.2.0)
+release and its [acceptance record](backend-0.2.0.md).
+
+## Milestone boundaries
+
+Follow the [roadmap](../roadmap.md), [competition architecture](../architecture/competitions.md)
+and [historical import contract](../architecture/competition-import.md).
+CRD v3.1.4/wire 1.0 guides domain compatibility; executable integration and
+native verification are 0.4.0 work. No ranking, generation or experiment
+execution is implemented in Python.
+
+| PR | Required verification before merge |
+| --- | --- |
+| 0 | ADRs, reference import layout, roadmap, release evidence and acceptance plan reviewed; documentation-only diff |
+| 1 | Ownership, private scope, lifecycle, guarded migrations, existing account preservation, rejected unsafe database configurations |
+| 2 | Team UUID stability, round mapping, directed fixtures, participation, cross-competition and uniqueness constraints |
+| 3 | Exact tenths and range, pending/final zero distinction, complete score matrix, rule shape and semantic bounds |
+| 4 | Canonical snapshot determinism, version/digest, atomic freeze, immutable rows, preserved historical names/scores, concurrency and archive/delete races |
+| 5 | Owner-only resources and nested lookups, no privilege bypass, CSRF, input limits, conflict/error responses, bounded pagination and OpenAPI drift |
+| 6 | Canonical JSON and synthetic provider XLSX fixtures, exact parsing and safe limits, preview/apply mapping, stale versions, rollback, re-import and provenance |
+| 7 | All above, fresh/forward migration preservation, deterministic property tests, authorization regression matrix, combined coverage and security review |
+| 8 | Actual local/CI evidence, changelog/roadmap, version-only metadata consistency, automatic exact-commit source prerelease |
+
+## Property and integration strategy
+
+Use the existing deterministic `fds-ci` and exploratory `fds-explore` profiles.
+Database-free properties should exercise score conversions and boundaries,
+valid and malformed rosters/rounds, permutation of input ordering without
+changing canonical snapshot bytes, duplicate/missing scores, fixture direction,
+non-finite/invalid input and finalized-prefix behavior. Do not duplicate CRD's
+algorithm tests or claim generator compatibility. Persist minimized failures as
+regression cases. Use guarded PostgreSQL tests for constraints, ownership,
+row locking, concurrent mutations, stale source version detection, immutable
+revision enforcement and rollback. Use controlled concurrent tests with timeouts
+rather than relying on thread scheduling alone. Extend explicit table allowlists
+and emptiness guards in each migration PR; preserve all existing safety checks.
+Verify forward upgrades from the released account-only schema without touching
+public development data, then verify fresh migrations and idempotency.
+
+## Security and import review
+
+Repeat the relevant Django deployment checks and selected OWASP ASVS review
+areas from the backend baseline, not an assertion of certification. Extend
+object-level authorization and cross-owner isolation tests to every read,
+write, nested resource, revision and import action, including guessed UUIDs,
+staff accounts, archived state, anonymous and CSRF failure paths. Review bounded
+upload handling, ZIP/XML attacks, formula/link non-execution, private source
+metadata, safe errors and dependency licensing/audits. No real user workbook,
+league URL, credentials or names should appear in committed fixtures.
+
+## Release evidence
+
+Run the same locked Ruff, strict mypy, Django checks, OpenAPI drift, database-free
+and PostgreSQL integration suites as in the backend acceptance record. Preserve
+all seven required checks and the combined coverage reports on Linux and Windows.
+Record actual test counts, statement and branch-destination counts, missing
+coverage and relevant limitations. Compare against 292 tests and 98% combined
+coverage from 0.2.0, without imposing a numerical coverage gate. Record exact
+implementation and release revisions, workflow IDs and artifact references;
+CI logs and artifacts have retention limits. Confirm all acceptance rows above
+using actual evidence before bumping the application to 0.3.0.
+
+Deferred: native execution/validation, experiments, frontend, collaboration,
+publication, automated provider synchronization, operational deployment and
+external security assessment. Record any new limitations and unfinished
+acceptance criteria explicitly; do not mark implementation complete solely
+because its planned model or API exists.
