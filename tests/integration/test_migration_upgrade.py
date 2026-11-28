@@ -48,8 +48,16 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
         executor = MigrationExecutor(connection)
         targets = executor.loader.graph.leaf_nodes()
         assert executor.migration_plan(targets)
+        # First reach the complete v0.2.0 account-only schema.
+        backend_targets = [target for target in targets if target[0] != "competitions"]
+        executor.migrate(backend_targets)
+        before = User.objects.get(pk=identity)
+        assert "competitions_competition" not in connection.introspection.table_names()
+        executor = MigrationExecutor(connection)
+        assert executor.migration_plan(targets)
         executor.migrate(targets)
         user = User.objects.get(pk=identity)
+        assert user.session_generation == before.session_generation
         assert user.email == "upgrade@example.com"
         assert user.display_name == "Preexisting identity"
         assert user.email_verified_at == verified
@@ -62,6 +70,8 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
         assert "accounts_auththrottle" in tables
         assert "django_session" in tables
         assert "auth_user" not in tables
+        assert "competitions_competition" in tables
+        assert "competitions_competitionlifecycleevent" in tables
         executor = MigrationExecutor(connection)
         assert executor.migration_plan(targets) == []
         executor.migrate(targets)

@@ -1,6 +1,8 @@
 # ADR 0010: Seasonal competition ownership and lifecycle
 
-**Status:** Accepted 2026-11-28; implementation pending.
+**Status:** Accepted 2026-11-28; persistence and owner-scoped draft/archive
+services introduced in milestone PR 1. Full activation/completion, revisions
+and HTTP resources remain pending.
 
 ## Context
 

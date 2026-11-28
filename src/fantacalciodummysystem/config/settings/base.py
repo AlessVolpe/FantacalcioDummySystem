@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "drf_spectacular_sidecar",
     "fantacalciodummysystem.accounts.apps.AccountsConfig",
+    "fantacalciodummysystem.competitions.apps.CompetitionsConfig",
 ]
 
 MIDDLEWARE = [

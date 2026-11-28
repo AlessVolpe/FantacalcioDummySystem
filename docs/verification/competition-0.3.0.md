@@ -25,6 +25,26 @@ execution is implemented in Python.
 | 7 | All above, fresh/forward migration preservation, deterministic property tests, authorization regression matrix, combined coverage and security review |
 | 8 | Actual local/CI evidence, changelog/roadmap, version-only metadata consistency, automatic exact-commit source prerelease |
 
+## PR 1 verification procedure
+
+Run database-free validation and deterministic property tests using
+`uv run --locked pytest tests/competitions --hypothesis-profile=fds-ci`.
+Run the guarded PostgreSQL suite using the commands in the
+[backend acceptance record](backend-0.2.0.md). The initial migration adds
+`competitions_competition` and `competitions_competitionlifecycleevent`.
+Both tables must be in the explicit allowlist and emptiness check, including
+when already migrated locally. Do not reset or create a development database
+for tests. The forward-upgrade test reaches the complete account-only 0.2.0
+schema in the isolated temporary schema before migrating the competition app,
+and verifies account and session-generation preservation.
+
+Integration tests cover owner and staff isolation, current account eligibility,
+normalized no-op updates, invalid/stale inputs, archive/delete behavior, owner
+protection, event atomicity, actual SQL checks, version exhaustion and a bounded
+concurrent archive race. The migration drift check remains mandatory. Record
+actual local and CI results after execution; this procedure does not attest
+that the new tests have passed.
+
 ## Property and integration strategy
 
 Use the existing deterministic `fds-ci` and exploratory `fds-explore` profiles.
