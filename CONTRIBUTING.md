@@ -43,6 +43,7 @@ uv sync --locked
 uv run --locked ruff format --check .
 uv run --locked ruff check .
 uv run --locked mypy
+uv run --locked pyrefly check --summarize-errors
 uv run --locked python manage.py check --settings=fantacalciodummysystem.config.settings.static
 uv run --locked pytest --cov --cov-report=term-missing
 ```
@@ -55,10 +56,16 @@ and narrow, justified suppressions instead of disabling checks globally.
 
 Pyrefly 1.5.1 provides complementary strict type analysis and an optional IDE
 language server. Run `uv run --locked pyrefly check --summarize-errors` from the
-repository root. The quality workflow runs this check on Linux and Windows as
-an advisory step; strict mypy and its Django/DRF plugins remain required. Do not
-suppress framework inference diagnostics globally. Review disagreements and
-prefer accurate annotations, explicit `@override` and genuine type narrowing.
+repository root. Both strict mypy (with its Django/DRF plugins) and strict
+Pyrefly are required in the Linux and Windows quality jobs. Do not suppress
+framework inference diagnostics globally. Review disagreements and prefer
+accurate annotations, explicit `@override` and genuine type narrowing.
+Pyrefly does not treat mypy-specific `type: ignore` codes as blanket ignores.
+Keep any unavoidable exception checker-specific and explain the upstream issue.
+The administrative password-change override retains narrowly scoped exceptions
+because django-stubs 6.1.2 describes a narrower return type than Django's actual
+responses; revisit them when updating the stubs. The OpenAPI contract tests use
+the HTTP schema endpoint instead of directly calling untyped generator methods.
 PyCharm users can select Pyrefly as their external type engine and use the
 locked project executable (`.venv/Scripts/pyrefly.exe` on Windows).
 
@@ -180,7 +187,7 @@ merging if needed. Do not merge unverified changes.
 ## Continuous integration
 
 The [quality workflow](.github/workflows/ci.yml) runs locked installation,
-formatting, linting, strict typing, OpenAPI validation, database-free regression
+formatting, linting, strict mypy and Pyrefly checks, OpenAPI validation, database-free regression
 and deterministic property tests, and PostgreSQL integration tests with combined
 branch coverage on Linux and Windows using Python 3.13.
 The [commit policy workflow](.github/workflows/commit-messages.yml)

@@ -2,12 +2,11 @@
 
 """Cross-check the initial OpenAPI operation set against observable HTTP behavior."""
 
-from typing import Any, cast
+from typing import Any
 
 import pytest
 from django.db import OperationalError, connection
-from django.test import Client, RequestFactory
-from drf_spectacular.generators import SchemaGenerator
+from django.test import Client, RequestFactory, override_settings
 
 from fantacalciodummysystem.accounts.views import payload
 from fantacalciodummysystem.api.parsers import MAX_BODY
@@ -38,11 +37,16 @@ def test_all_initial_operations_match_runtime(monkeypatch: pytest.MonkeyPatch) -
         raise OperationalError("synthetic diagnostic must not appear in HTTP response")
 
     monkeypatch.setattr(connection, "cursor", unavailable)
-    generator = SchemaGenerator()  # type: ignore[no-untyped-call]
-    schema = cast(
-        dict[str, Any],
-        generator.get_schema(request=None, public=True),  # type: ignore[no-untyped-call]
+    with override_settings(FDS_API_DOCS_ENABLED=True):
+        response = Client().get(
+            BASE + "schema/",
+            HTTP_ACCEPT="application/vnd.oai.openapi+json",
+        )
+    assert response.status_code == 200
+    assert (
+        response["Content-Type"].partition(";")[0] == "application/vnd.oai.openapi+json"
     )
+    schema: dict[str, Any] = response.json()
     paths = schema["paths"]
     expected = {(method, BASE + path) for method, path in EXPECTED}
     actual = {

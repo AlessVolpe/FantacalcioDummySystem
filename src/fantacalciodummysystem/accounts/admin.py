@@ -64,8 +64,11 @@ class AccountAdminSite(admin.AdminSite):
                 request.session.cycle_key()
             return response
 
-    # Django may redirect or return an error response, not just a template.
+    # django-stubs 6.1.2 declares TemplateResponse, but Django may redirect
+    # and FDS may return ordinary HTTP errors. Keep the actual return type.
+    # Remove the checker-specific exceptions when the upstream stub is fixed.
     @override
+    # pyrefly: ignore[bad-override]
     def password_change(  # type: ignore[override]
         self, request: HttpRequest, extra_context: dict[str, Any] | None = None
     ) -> HttpResponse:

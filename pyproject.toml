@@ -78,6 +78,8 @@ project-includes = ["src/**/*.py", "scripts/**/*.py", "tests/**/*.py", "manage.p
 search-path = ["src", "."]
 python-version = "3.13"
 preset = "strict"
+# Mypy-specific ignore codes must not hide unrelated Pyrefly diagnostics.
+type-ignore-unknown-tag-behavior = "no-effect"
 
 [tool.pytest.ini_options]
 minversion = "8.3"
