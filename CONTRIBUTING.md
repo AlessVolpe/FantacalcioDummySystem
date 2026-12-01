@@ -27,7 +27,7 @@ reformatting or generated files.
 
 ## Local quality checks
 
-The `dev` dependency group contains Ruff, mypy, pytest, pytest-cov, Hypothesis,
+The `dev` dependency group contains Ruff, mypy, Pyrefly, pytest, pytest-cov, Hypothesis,
 pre-commit, pytest-django and Django/DRF typing stubs. See the
 [backend reference](docs/architecture/backend.md#django-initialization)
 for database-free checks and real-database verification. CI and release quality
@@ -43,6 +43,7 @@ uv sync --locked
 uv run --locked ruff format --check .
 uv run --locked ruff check .
 uv run --locked mypy
+uv run --locked pyrefly check --summarize-errors
 uv run --locked python manage.py check --settings=fantacalciodummysystem.config.settings.static
 uv run --locked pytest --cov --cov-report=term-missing
 ```
@@ -52,6 +53,21 @@ rules. Use `uv run --locked ruff check --fix .` and
 `uv run --locked ruff format .` to apply safe fixes and formatting; review the
 resulting diff. Mypy checks source, repository scripts and tests in strict mode. Add explicit types
 and narrow, justified suppressions instead of disabling checks globally.
+
+Pyrefly 1.5.1 provides complementary strict type analysis and an optional IDE
+language server. Run `uv run --locked pyrefly check --summarize-errors` from the
+repository root. Both strict mypy (with its Django/DRF plugins) and strict
+Pyrefly are required in the Linux and Windows quality jobs. Do not suppress
+framework inference diagnostics globally. Review disagreements and prefer
+accurate annotations, explicit `@override` and genuine type narrowing.
+Pyrefly does not treat mypy-specific `type: ignore` codes as blanket ignores.
+Keep any unavoidable exception checker-specific and explain the upstream issue.
+The administrative password-change override retains narrowly scoped exceptions
+because django-stubs 6.1.2 describes a narrower return type than Django's actual
+responses; revisit them when updating the stubs. The OpenAPI contract tests use
+the HTTP schema endpoint instead of directly calling untyped generator methods.
+PyCharm users can select Pyrefly as their external type engine and use the
+locked project executable (`.venv/Scripts/pyrefly.exe` on Windows).
 
 Pytest collects tests from `tests/` against the installed `src/` package. New
 behavior requires tests; prefer deterministic fixtures and regression cases.
@@ -171,7 +187,7 @@ merging if needed. Do not merge unverified changes.
 ## Continuous integration
 
 The [quality workflow](.github/workflows/ci.yml) runs locked installation,
-formatting, linting, strict typing, OpenAPI validation, database-free regression
+formatting, linting, strict mypy and Pyrefly checks, OpenAPI validation, database-free regression
 and deterministic property tests, and PostgreSQL integration tests with combined
 branch coverage on Linux and Windows using Python 3.13.
 The [commit policy workflow](.github/workflows/commit-messages.yml)

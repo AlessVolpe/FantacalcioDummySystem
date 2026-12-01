@@ -12,6 +12,12 @@ from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
 from fantacalciodummysystem.accounts.models import User
+from fantacalciodummysystem.competitions.models import (
+    Competition,
+    CompetitionLifecycleEvent,
+)
+from fantacalciodummysystem.competitions.services import create_competition
+from fantacalciodummysystem.competitions.validators import CompetitionMetadata
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
@@ -55,7 +61,25 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
         assert "competitions_competition" not in connection.introspection.table_names()
         executor = MigrationExecutor(connection)
         assert executor.migration_plan(targets)
+        pr1_targets = [*backend_targets, ("competitions", "0001_initial")]
+        executor.migrate(pr1_targets)
+        competition = create_competition(
+            actor_id=identity, metadata=CompetitionMetadata("Existing league", 2026)
+        )
+        event_id = CompetitionLifecycleEvent.objects.get(competition=competition).pk
+        assert "competitions_team" not in connection.introspection.table_names()
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        executor = MigrationExecutor(connection)
+        assert executor.migration_plan(targets)
         executor.migrate(targets)
+        preserved = Competition.objects.get(pk=competition.id)
+        assert preserved.owner_id == identity
+        assert preserved.name == competition.name
+        assert preserved.source_version == 1
+        assert (
+            CompetitionLifecycleEvent.objects.get(competition=preserved).pk == event_id
+        )
         user = User.objects.get(pk=identity)
         assert user.session_generation == before.session_generation
         assert user.email == "upgrade@example.com"
@@ -72,6 +96,12 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
         assert "auth_user" not in tables
         assert "competitions_competition" in tables
         assert "competitions_competitionlifecycleevent" in tables
+        assert {
+            "competitions_team",
+            "competitions_round",
+            "competitions_fixture",
+            "competitions_fixtureparticipation",
+        } <= set(tables)
         executor = MigrationExecutor(connection)
         assert executor.migration_plan(targets) == []
         executor.migrate(targets)

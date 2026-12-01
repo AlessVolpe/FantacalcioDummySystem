@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from django.contrib.auth.base_user import BaseUserManager
 from django.core.exceptions import ValidationError
@@ -30,12 +30,15 @@ class UserManager(BaseUserManager["User"]):
     use_in_migrations = True
 
     @classmethod
+    @override
     def normalize_email(cls, email: str | None) -> str:
         return canonical_email(email)
 
+    @override
     def get_by_natural_key(self, username: str | None) -> User:
         return self.get(email=self.normalize_email(username))
 
+    @override
     async def aget_by_natural_key(self, username: str | None) -> User:
         return await self.aget(email=self.normalize_email(username))
 

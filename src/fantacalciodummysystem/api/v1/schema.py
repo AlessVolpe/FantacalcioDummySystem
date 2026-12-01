@@ -66,9 +66,11 @@ def operation(
         }
     security: dict[str, list[str]] = {}
     if protected:
-        security["cookieAuth"] = []
+        cookie_scopes: list[str] = []
+        security["cookieAuth"] = cookie_scopes
     if unsafe:
-        security["csrfToken"] = []
+        csrf_scopes: list[str] = []
+        security["csrfToken"] = csrf_scopes
     result: Schema = {
         "operationId": name,
         "summary": summary,

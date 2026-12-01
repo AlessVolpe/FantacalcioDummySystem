@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from django import forms
 from django.contrib import admin
@@ -40,6 +40,7 @@ class AccountAdminAuthenticationForm(AdminAuthenticationForm):
 class AccountAdminSite(admin.AdminSite):
     login_form = AccountAdminAuthenticationForm
 
+    @override
     def login(
         self, request: HttpRequest, extra_context: dict[str, Any] | None = None
     ) -> HttpResponse:
@@ -52,16 +53,22 @@ class AccountAdminSite(admin.AdminSite):
             if not budget.allowed:
                 return HttpResponse("Too many attempts", status=429)
             response = super().login(request, extra_context)
-            budget.succeeded = bool(
+            user = request.user
+            budget.succeeded = (
                 response.status_code == 302
-                and request.user.is_authenticated
-                and request.user.is_staff
+                and isinstance(user, User)
+                and user.is_authenticated
+                and user.is_staff
             )
             if budget.succeeded:
                 request.session.cycle_key()
             return response
 
-    # Django may redirect or return an error response, not just a template.
+    # django-stubs 6.1.2 declares TemplateResponse, but Django may redirect
+    # and FDS may return ordinary HTTP errors. Keep the actual return type.
+    # Remove the checker-specific exceptions when the upstream stub is fixed.
+    @override
+    # pyrefly: ignore[bad-override]
     def password_change(  # type: ignore[override]
         self, request: HttpRequest, extra_context: dict[str, Any] | None = None
     ) -> HttpResponse:
@@ -119,21 +126,28 @@ class AccountAdmin(BaseUserAdmin):
     )
     actions = None
 
+    @override
     def has_add_permission(self, request: HttpRequest) -> bool:
         return False
 
+    @override
     def has_delete_permission(
         self, request: HttpRequest, obj: User | None = None
     ) -> bool:
         return False
 
+    @override
     def has_change_permission(
         self, request: HttpRequest, obj: User | None = None
     ) -> bool:
-        return bool(
-            request.user.is_superuser and (obj is None or obj.pk != request.user.pk)
+        user = request.user
+        return (
+            isinstance(user, User)
+            and user.is_superuser
+            and (obj is None or obj.pk != user.pk)
         )
 
+    @override
     def save_model(
         self, request: HttpRequest, obj: User, form: ModelForm[User], change: bool
     ) -> None:

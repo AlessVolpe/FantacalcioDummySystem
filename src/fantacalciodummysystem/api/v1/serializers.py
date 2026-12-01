@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-from typing import Any
+from typing import Any, override
 
 from rest_framework import serializers
 
@@ -8,6 +8,7 @@ from rest_framework import serializers
 class DisplayNameSerializer(serializers.Serializer[dict[str, str]]):
     display_name = serializers.CharField(max_length=150, allow_blank=False)
 
+    @override
     def to_internal_value(self, data: Any) -> dict[str, str]:
         if not isinstance(data, dict) or set(data) != {"display_name"}:
             raise serializers.ValidationError(

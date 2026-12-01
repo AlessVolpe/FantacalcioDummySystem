@@ -1,13 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 from io import BytesIO
-from typing import Any, cast
+from typing import Any
 
 import pytest
 from django.db import OperationalError, connection
 from django.http import HttpRequest, HttpResponse
 from django.test import Client, RequestFactory, override_settings
-from drf_spectacular.generators import SchemaGenerator
 from rest_framework.exceptions import NotFound, ParseError, ValidationError
 from rest_framework.request import Request
 
@@ -185,12 +184,17 @@ def test_pagination_rejects_invalid_parameters(query: str) -> None:
         BoundedPageNumberPagination().paginate_queryset([1, 2, 3], request)
 
 
-def test_schema_describes_auth_and_health() -> None:
-    generator = SchemaGenerator()  # type: ignore[no-untyped-call]
-    schema = cast(
-        dict[str, Any],
-        generator.get_schema(request=None, public=True),  # type: ignore[no-untyped-call]
+def test_schema_describes_auth_and_health(client: Client) -> None:
+    with override_settings(FDS_API_DOCS_ENABLED=True):
+        response = client.get(
+            BASE + "schema/",
+            HTTP_ACCEPT="application/vnd.oai.openapi+json",
+        )
+    assert response.status_code == 200
+    assert (
+        response["Content-Type"].partition(";")[0] == "application/vnd.oai.openapi+json"
     )
+    schema: dict[str, Any] = response.json()
     assert schema["openapi"] == "3.1.0"
     paths = schema["paths"]
     for route in (

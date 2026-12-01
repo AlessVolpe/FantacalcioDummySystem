@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
@@ -76,7 +76,7 @@ class LoginBudget:
 
 
 @contextmanager
-def login_budget(request: HttpRequest, email: str) -> Iterator[LoginBudget]:
+def login_budget(request: HttpRequest, email: str) -> Generator[LoginBudget]:
     # Keep both row locks until the authentication result is known. Count only
     # failures, including disabled/unverified accounts, irrespective of existence.
     email_limit, ip_limit, seconds = settings.FDS_AUTH_LIMITS["login"]

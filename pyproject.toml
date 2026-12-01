@@ -20,6 +20,7 @@ dependencies = [
 dev = [
     "ruff>=0.11,<1",
     "mypy>=1.15,<3",
+    "pyrefly==1.5.1",
     "pytest>=8.3,<10",
     "pytest-cov>=6,<8",
     "pre-commit>=4.2,<5",
@@ -71,6 +72,14 @@ ignore_missing_imports = true
 
 [tool.django-stubs]
 django_settings_module = "fantacalciodummysystem.config.settings.static"
+
+[tool.pyrefly]
+project-includes = ["src/**/*.py", "scripts/**/*.py", "tests/**/*.py", "manage.py"]
+search-path = ["src", "."]
+python-version = "3.13"
+preset = "strict"
+# Mypy-specific ignore codes must not hide unrelated Pyrefly diagnostics.
+type-ignore-unknown-tag-behavior = "no-effect"
 
 [tool.pytest.ini_options]
 minversion = "8.3"

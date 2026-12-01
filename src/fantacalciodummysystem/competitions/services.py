@@ -20,7 +20,7 @@ from .exceptions import (
     CompetitionNotFound,
     StaleSourceVersion,
 )
-from .models import Competition, CompetitionLifecycleEvent
+from .models import Competition, CompetitionLifecycleEvent, Round
 from .validators import (
     MAX_REASON_LENGTH,
     CompetitionMetadata,
@@ -61,9 +61,7 @@ def get_competition(*, actor_id: UUID, competition_id: UUID) -> Competition:
         raise CompetitionNotFound("Competition not found") from exc
 
 
-def _locked_competition(
-    *, actor_id: UUID, competition_id: UUID, expected_source_version: int
-) -> Competition:
+def _lock_owned_competition(*, actor_id: UUID, competition_id: UUID) -> Competition:
     # Called only within an outer transaction. Never lock a foreign competition.
     _require_actor(actor_id, lock=True)
     try:
@@ -72,10 +70,31 @@ def _locked_competition(
         )
     except Competition.DoesNotExist as exc:
         raise CompetitionNotFound("Competition not found") from exc
+    return competition
+
+
+def _locked_competition(
+    *, actor_id: UUID, competition_id: UUID, expected_source_version: int
+) -> Competition:
+    competition = _lock_owned_competition(
+        actor_id=actor_id, competition_id=competition_id
+    )
     expected = validate_source_version(expected_source_version)
     if competition.source_version != expected:
         raise StaleSourceVersion("Competition source version is stale")
     return competition
+
+
+def _require_draft(competition: Competition) -> None:
+    if competition.status != CompetitionStatus.DRAFT:
+        raise CompetitionConflict("Only draft competitions can be edited in this phase")
+
+
+def _advance_source(competition: Competition) -> None:
+    """Advance the locked aggregate once for a committed child mutation."""
+    competition.source_version = next_source_version(competition.source_version)
+    competition.updated_at = timezone.now()
+    competition.save(update_fields=["source_version", "updated_at"])
 
 
 @transaction.atomic
@@ -126,6 +145,11 @@ def update_competition(
         season_start_year=competition.season_start_year,
     ):
         return competition
+    if (
+        data.season_start_year != competition.season_start_year
+        and Round.objects.filter(competition=competition).exists()
+    ):
+        raise CompetitionConflict("Clear the calendar before changing the season")
     competition.name = data.name
     competition.description = data.description
     competition.season_start_year = data.season_start_year
@@ -192,4 +216,7 @@ def delete_draft(
         raise CompetitionConflict("Only draft competitions can be deleted")
     # No revision model exists in PR 1. PR 4 must add its existence check
     # under this same lock and a protected revision FK before enabling freeze.
+    # Explicit aggregate deletion may remove the original calendar; remove
+    # its fixtures first so protected team references cannot obstruct cleanup.
+    Round.objects.filter(competition=competition).delete()
     competition.delete()

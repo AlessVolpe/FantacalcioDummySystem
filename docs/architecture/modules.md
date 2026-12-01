@@ -57,8 +57,10 @@ implementation need a dedicated lifecycle design before real data is stored.
 ## Native invariants at the application boundary
 
 - Preserve stable team UUIDs; never use names or array positions as identity.
-- The CLI requires 2–20 teams, even, and 1–80 imported rounds. The native
-  contract, not the database schema alone, determines simulation readiness.
+- The CLI supports 2–20 teams, even, and 1–80 imported rounds. FDS further
+  limits round counts and mapped Serie A days to 34 through 2003/2004 or
+  38 from 2004/2005; see [historical bounds](competitions.md#historical-matchday-bounds-g4).
+  The native contract, not the database schema alone, determines simulation readiness.
 - Store or losslessly convert fantasy scores in integer tenths using Decimal at
   the input boundary. A pending score has placeholder zero; a final zero is valid.
 - Keep fixtures directed and matchday scores attached to the original mapped
