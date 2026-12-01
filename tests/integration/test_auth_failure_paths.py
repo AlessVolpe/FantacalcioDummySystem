@@ -153,9 +153,10 @@ def test_token_consumption_budget_is_shared_between_flows(client: Client) -> Non
     )
     assert response.status_code == 400
     assert response.json()["code"] == "invalid_token"
+    empty_payload: dict[str, str] = {}
     for route, data in (
         ("verify/", {"display_name": "Member"}),
-        ("password/confirm/", {}),
+        ("password/confirm/", empty_payload),
     ):
         response = client.post(
             BASE + route,

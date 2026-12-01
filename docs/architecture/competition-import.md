@@ -128,8 +128,9 @@ logs, public exports or error messages.
 Do not increase the ordinary 16 KiB JSON parser limit. Implement a dedicated
 bounded import endpoint; choose, document and test exact limits before exposing
 it. Bound compressed upload bytes, decompressed ZIP size, member count, per-file
-size, XML parsing/worksheet cells, text lengths and processing time. Apply native
-roster/round/score counts before allocating domain records. Reject encrypted,
+size, XML parsing/worksheet cells, text lengths and processing time. Apply FDS season-specific
+roster/round/score bounds before allocating domain records (34 or 38 matchdays,
+at most 20 teams; see [historical bounds](competitions.md#historical-matchday-bounds-g4)). Reject encrypted,
 malformed, traversal, duplicate-member, bomb-like or unsupported packages;
 prevent XML external entities and external resource resolution. Do not execute
 macros, evaluate formulas, follow hyperlinks or load external workbook links.

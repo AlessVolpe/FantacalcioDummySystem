@@ -45,6 +45,23 @@ concurrent archive race. The migration drift check remains mandatory. Record
 actual local and CI results after execution; this procedure does not attest
 that the new tests have passed.
 
+## PR 2 verification additions
+
+Verify the G4 season boundary: 1988/1989 and 2003/2004 permit 34 rounds and
+matchdays but reject 35; 2004/2005 and later permit 38 but reject 39. The pure
+validator must accept gaps and a synthetic 10-team, 35-round schedule mapped to
+Serie A days 4–38 (175 directed fixtures). No private workbook is committed.
+Test draft odd rosters, the 20-team cap, stable UUIDs and duplicate names,
+name UTF-8 byte limits, explicit clearing before structural roster/season
+changes, stale writes and no-op replacement. Verify round/fixture identity
+preservation, mapping shifts, direct SQL-level constraint violations via ORM,
+trigger-derived participation cleanup and cross-role duplicate races.
+Exercise ownership isolation, terminal archives, draft cascade deletion,
+rollback after a failed fixture insertion and a concurrent aggregate write.
+Forward upgrade must preserve PR 1 competition and lifecycle records, not only
+account records. Verify raw PostgreSQL constraints/triggers with integration
+tests as migration state drift checks cannot attest to their runtime behavior.
+
 ## Property and integration strategy
 
 Use the existing deterministic `fds-ci` and exploratory `fds-explore` profiles.

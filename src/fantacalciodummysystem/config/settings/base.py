@@ -106,6 +106,7 @@ REST_FRAMEWORK = {
     "URL_FORMAT_OVERRIDE": None,
 }
 FDS_API_DOCS_ENABLED = False
+_NO_SCHEMA_AUTHENTICATION: list[str] = []
 SPECTACULAR_SETTINGS = {
     "TITLE": "Fantacalcio Dummy System API",
     "DESCRIPTION": "Versioned application HTTP contract. Same-origin session authentication.",
@@ -113,7 +114,7 @@ SPECTACULAR_SETTINGS = {
     "OAS_VERSION": "3.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
-    "SERVE_AUTHENTICATION": [],
+    "SERVE_AUTHENTICATION": _NO_SCHEMA_AUTHENTICATION,
     # Raw JavaScript is supported by drf-spectacular for Swagger UI callbacks.
     # Fetch a fresh masked token before each unsafe request; login rotates it.
     "SWAGGER_UI_SETTINGS": """{

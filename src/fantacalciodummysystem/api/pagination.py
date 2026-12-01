@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, override
 
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
@@ -34,17 +35,20 @@ class BoundedPageNumberPagination(PageNumberPagination):
     page_size = 25
     page_size_query_param = "page_size"
     max_page_size = 100
-    last_page_strings: tuple[str, ...] = ()
+    last_page_strings: Sequence[str] = ()
 
+    @override
     def get_page_size(self, request: Request) -> int:
         size = positive_parameter(request, "page_size", 25)
         if size > 100:
             raise ValidationError("Page size exceeds 100.")
         return size
 
+    @override
     def get_page_number(self, request: Request, paginator: Any) -> int:
         return positive_parameter(request, "page", 1)
 
+    @override
     def get_schema_operation_parameters(self, view: APIView) -> list[dict[str, Any]]:
         return [
             {

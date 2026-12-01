@@ -3,7 +3,7 @@
 import json
 import math
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, override
 
 from rest_framework.exceptions import APIException, ParseError
 from rest_framework.parsers import BaseParser
@@ -40,6 +40,7 @@ def finite_float(value: str) -> float:
 class StrictJSONParser(BaseParser):
     media_type = "application/json"
 
+    @override
     def parse(
         self,
         stream: Any,

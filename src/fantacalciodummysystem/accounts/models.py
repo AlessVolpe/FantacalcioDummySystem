@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 import uuid
+from typing import override
 
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.contrib.auth.models import PermissionsMixin
@@ -36,11 +37,13 @@ class User(AbstractBaseUser, PermissionsMixin):
             )
         ]
 
+    @override
     def clean(self) -> None:
         self.email = canonical_email(self.email)
         validate_identity_email(self.email)
         super().clean()
 
+    @override
     def __str__(self) -> str:
         return self.display_name
 

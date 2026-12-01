@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+from typing import override
+
 from django.db import Error, connection
 from django.http import HttpRequest, HttpResponse
 from rest_framework.exceptions import NotAuthenticated
@@ -58,6 +60,7 @@ class LivenessView(APIView):
 
 
 class ReadinessView(LivenessView):
+    @override
     def get(self, request: Request) -> Response:
         try:
             with connection.cursor() as cursor:

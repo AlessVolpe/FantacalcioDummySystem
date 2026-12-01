@@ -27,7 +27,7 @@ reformatting or generated files.
 
 ## Local quality checks
 
-The `dev` dependency group contains Ruff, mypy, pytest, pytest-cov, Hypothesis,
+The `dev` dependency group contains Ruff, mypy, Pyrefly, pytest, pytest-cov, Hypothesis,
 pre-commit, pytest-django and Django/DRF typing stubs. See the
 [backend reference](docs/architecture/backend.md#django-initialization)
 for database-free checks and real-database verification. CI and release quality
@@ -52,6 +52,15 @@ rules. Use `uv run --locked ruff check --fix .` and
 `uv run --locked ruff format .` to apply safe fixes and formatting; review the
 resulting diff. Mypy checks source, repository scripts and tests in strict mode. Add explicit types
 and narrow, justified suppressions instead of disabling checks globally.
+
+Pyrefly 1.5.1 provides complementary strict type analysis and an optional IDE
+language server. Run `uv run --locked pyrefly check --summarize-errors` from the
+repository root. The quality workflow runs this check on Linux and Windows as
+an advisory step; strict mypy and its Django/DRF plugins remain required. Do not
+suppress framework inference diagnostics globally. Review disagreements and
+prefer accurate annotations, explicit `@override` and genuine type narrowing.
+PyCharm users can select Pyrefly as their external type engine and use the
+locked project executable (`.venv/Scripts/pyrefly.exe` on Windows).
 
 Pytest collects tests from `tests/` against the installed `src/` package. New
 behavior requires tests; prefer deterministic fixtures and regression cases.

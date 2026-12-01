@@ -38,6 +38,9 @@ jobs:
         run: uv run --locked ruff check .
       - name: Strict type checking
         run: uv run --locked mypy
+      - name: Complementary type checking (advisory)
+        continue-on-error: true
+        run: uv run --locked pyrefly check --summarize-errors
       - name: Validate committed OpenAPI schema
         run: uv run --locked python -m scripts.check_openapi
       - name: Database-free regression and property tests
