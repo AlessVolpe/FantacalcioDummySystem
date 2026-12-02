@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import views
+from . import import_views, views
 
 urlpatterns = [
     path("", views.CompetitionListView.as_view(), name="competition-list"),
@@ -95,5 +95,25 @@ urlpatterns = [
         "<uuid:competition_id>/revisions/<uuid:revision_id>/snapshot/",
         views.SnapshotDownloadView.as_view(),
         name="competition-revision-snapshot",
+    ),
+    path(
+        "<uuid:competition_id>/imports/preview/",
+        import_views.ImportPreviewView.as_view(),
+        name="competition-import-preview",
+    ),
+    path(
+        "<uuid:competition_id>/imports/apply/",
+        import_views.ImportApplyView.as_view(),
+        name="competition-import-apply",
+    ),
+    path(
+        "<uuid:competition_id>/imports/",
+        import_views.ImportListView.as_view(),
+        name="competition-import-list",
+    ),
+    path(
+        "<uuid:competition_id>/imports/<uuid:import_id>/",
+        import_views.ImportDetailView.as_view(),
+        name="competition-import-detail",
     ),
 ]

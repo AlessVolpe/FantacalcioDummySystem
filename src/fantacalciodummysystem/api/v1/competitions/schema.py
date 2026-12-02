@@ -207,6 +207,45 @@ REVISION = obj(
     created_at=TIMESTAMP,
     reason=REASON,
 )
+IMPORT_EVIDENCE = obj(
+    format_version={"type": "integer", "const": 1},
+    source_format={
+        "type": "string",
+        "enum": ["fds-json-v1", "fantacalcio-calendar-xlsx-v1"],
+    },
+    source_sha256=DIGEST,
+    season_start_year=SEASON,
+    score_basis_confirmed={"type": "boolean", "const": True},
+    result_status_confirmed={"type": "boolean", "const": True},
+    team_mapping=array(obj(source_id=text(255, 1), team_uuid=UUID), 20),
+    rounds=array(
+        obj(
+            league_ordinal=DAY,
+            serie_a_matchday=DAY,
+            fixtures=array(obj(home_uuid=UUID, away_uuid=UUID), 10, 1),
+        ),
+        38,
+    ),
+    score_observations=array(
+        obj(
+            team_uuid=UUID,
+            serie_a_matchday=DAY,
+            points_tenths=uint(),
+            status=SCORE_STATUS,
+        ),
+        760,
+    ),
+    reported_results=array(
+        obj(
+            serie_a_matchday=DAY,
+            home_uuid=UUID,
+            away_uuid=UUID,
+            home_goals=uint(),
+            away_goals=uint(),
+        ),
+        380,
+    ),
+)
 # The immutable FDS snapshot has a separate format version. Describe v1's
 # exact structure rather than embedding its native request or ORM records.
 SNAPSHOT = obj(
@@ -252,7 +291,7 @@ SNAPSHOT = obj(
     ),
     provenance=obj(
         format_version={"type": "integer", "const": 1},
-        imports=array({"type": "object"}, 0),
+        imports=array(IMPORT_EVIDENCE, 1),
     ),
 )
 REVISION_DETAIL = obj(**REVISION["properties"], snapshot=SNAPSHOT)

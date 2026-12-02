@@ -10,6 +10,7 @@ from django.db.models import QuerySet
 
 from .calendar import _as_inputs, _load_calendar
 from .exceptions import CompetitionConflict, CompetitionNotFound, InvalidCompetition
+from .imports.provenance import snapshot_evidence
 from .lifecycle import _validate_locked
 from .models import Competition, CompetitionRevision, Team
 from .rules import _load_rules
@@ -53,6 +54,7 @@ def _snapshot_locked(competition: Competition) -> dict[str, object]:
         preset=rules.preset,
         score_basis_confirmed=competition.score_basis_confirmed,
         policy=_load_policy(competition),
+        import_evidence=snapshot_evidence(competition),
     )
 
 

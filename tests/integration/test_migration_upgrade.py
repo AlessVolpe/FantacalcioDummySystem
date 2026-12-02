@@ -12,8 +12,13 @@ from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
 from fantacalciodummysystem.accounts.models import User
+from fantacalciodummysystem.competitions.calendar_validation import (
+    FixtureInput,
+    RoundInput,
+)
 from fantacalciodummysystem.competitions.models import (
     Competition,
+    CompetitionImport,
     CompetitionLifecycleEvent,
     CompetitionRevision,
     CompetitionSportingPolicy,
@@ -29,6 +34,11 @@ from fantacalciodummysystem.competitions.scoring_validation import (
     ScoreInput,
     ScoreStatus,
 )
+from fantacalciodummysystem.competitions.snapshot_serialization import (
+    build_snapshot,
+    snapshot_digest,
+)
+from fantacalciodummysystem.competitions.validators import CompetitionMetadata
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
@@ -166,9 +176,52 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
         with connection.cursor() as cursor:
             cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
         executor = MigrationExecutor(connection)
+        pr4_targets = [
+            *backend_targets,
+            ("competitions", "0004_competitionrevision_sportingpolicy"),
+        ]
+        executor.migrate(pr4_targets)
+        assert not CompetitionRevision.objects.filter(
+            competition_id=competition_id
+        ).exists()
+        assert (
+            "competitions_competitionimport"
+            not in connection.introspection.table_names()
+        )
+        snapshot = build_snapshot(
+            competition_id=competition_id,
+            metadata=CompetitionMetadata("Existing league", 2026),
+            teams=((team_a, "Team"), (team_b, "Team")),
+            rounds=(RoundInput(1, 4, (FixtureInput(team_a, team_b),)),),
+            scores=(
+                ScoreInput(team_a, 4, 665, ScoreStatus.FINAL),
+                ScoreInput(team_b, 4, 0, ScoreStatus.PENDING),
+            ),
+            rules=rules_before.configuration,
+            rules_format_version=rules_before.format_version,
+            preset=rules_before.preset,
+            score_basis_confirmed=True,
+            policy=None,
+        )
+        # Construct the historical v1 row without the new import table.
+        old_digest = snapshot_digest(snapshot)
+        historical_revision = CompetitionRevision.objects.create(
+            competition_id=competition_id,
+            revision_number=1,
+            source_version=updated.source_version,
+            snapshot=snapshot,
+            content_sha256=old_digest,
+            created_by_id=identity,
+        )
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        executor = MigrationExecutor(connection)
         assert executor.migration_plan(targets)
         executor.migrate(targets)
         preserved = Competition.objects.get(pk=competition_id)
+        historical_revision.refresh_from_db()
+        assert historical_revision.snapshot == snapshot
+        assert historical_revision.content_sha256 == old_digest
         assert preserved.source_version == updated.source_version
         assert preserved.score_basis_confirmed
         score = Score.objects.get(pk=score_id)
@@ -177,10 +230,11 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
         assert rules_after is not None
         assert rules_after.configuration == rules_before.configuration
         assert rules_after.preset == rules_before.preset
-        assert not CompetitionRevision.objects.filter(competition=preserved).exists()
+        assert CompetitionRevision.objects.filter(competition=preserved).count() == 1
         assert not CompetitionSportingPolicy.objects.filter(
             competition=preserved
         ).exists()
+        assert not CompetitionImport.objects.filter(competition=preserved).exists()
         user = User.objects.get(pk=identity)
         assert user.session_generation == before.session_generation
         assert user.email == "upgrade@example.com"
@@ -207,6 +261,7 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
             "competitions_scorecorrection",
             "competitions_competitionrevision",
             "competitions_competitionsportingpolicy",
+            "competitions_competitionimport",
         } <= set(tables)
         executor = MigrationExecutor(connection)
         assert executor.migration_plan(targets) == []

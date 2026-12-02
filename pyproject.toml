@@ -10,9 +10,11 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "defusedxml==0.7.1",
     "django>=5.2,<5.3",
     "djangorestframework>=3.18.3,<3.19",
     "drf-spectacular[sidecar]>=0.30,<0.31",
+    "openpyxl==3.1.5",
     "psycopg[binary]>=3.2,<4",
 ]
 
@@ -28,6 +30,8 @@ dev = [
     "djangorestframework-stubs>=3.18.2,<3.19",
     "pytest-django>=4.13,<5",
     "hypothesis>=6.100,<7",
+    "types-openpyxl==3.1.5.20261122",
+    "types-defusedxml==0.7.0.20260504",
 ]
 
 [project.urls]
