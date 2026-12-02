@@ -15,6 +15,7 @@ from .services import (
     _advance_source,
     _locked_competition,
     _require_draft,
+    _require_editable,
     get_competition,
 )
 
@@ -88,7 +89,7 @@ def rename_team(
         competition_id=competition_id,
         expected_source_version=expected_source_version,
     )
-    _require_draft(competition)
+    _require_editable(competition)
     team = _team_in_competition(competition, team_id)
     clean_name = normalize_team_name(name)
     if team.name != clean_name:

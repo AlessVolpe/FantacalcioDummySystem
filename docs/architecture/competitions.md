@@ -1,8 +1,8 @@
 # Competition management foundations (0.3.0)
 
 **Status:** PR 1 introduces competition persistence and owner-scoped services;
-PR 2 introduces teams and original calendars. Scores, rules, revisions, imports
-and REST implementation remain pending.
+PR 2 introduces teams and original calendars; PR 3 introduces scores, rules
+and full lifecycle services. Revisions, imports and REST remain pending.
 See [ADR 0010](../adr/0010-competition-ownership-and-lifecycle.md),
 [ADR 0011](../adr/0011-competition-data-and-revisions.md) and
 [ADR 0012](../adr/0012-authorized-competition-import.md).
@@ -163,7 +163,7 @@ partial seasons and gaps remain valid. PostgreSQL enforces 1–38 on both round
 fields and the domain service enforces the historical 34/38 bound. A future
 Serie A format change requires an explicit policy update. The native budget
 and wire schema are unchanged. At the application limit there are at most
-380 fixtures and 760 score observations (the latter introduced in PR 3).
+380 fixtures and 760 score observations.
 
 ### Integrity and services
 
@@ -181,9 +181,8 @@ fixture IDs. When matchday mappings move, update lower values in ascending
 ordinal order and higher values in descending order to avoid transient unique
 key collisions. Remove displaced fixtures before inserting their replacements.
 The entire operation is atomic. Reordering input fixtures or rounds without
-changing their values is a no-op. Future score-bearing edits and imports must
-protect or explicitly reconcile affected score observations before applying
-round removal, remapping or calendar clearing (PR 3).
+changing their values is a no-op. Score-bearing edits are subject to the PR 3
+observation protection policy below.
 
 Migration 0002 adds Team, Round, Fixture and the internal managed
 FixtureParticipation table. Ordinary Django FKs remain, with an explicit
@@ -198,7 +197,52 @@ Privileged DDL, trigger disabling and TRUNCATE are outside this integrity
 boundary; deployment role grants must protect the derived table. Full roster
 coverage, roster count, contiguous ordinals, strictly increasing mapping and
 season-specific limits are enforced by the locked domain service, not claimed
-as complete SQL constraints. No activation or new API/admin routes yet.
+as complete SQL constraints. No new API/admin routes yet.
+
+## PR 3: historical scores, rules and lifecycle
+
+Each assigned calendar initializes one PENDING zero observation for every team
+and mapped day, including existing calendars during migration 0003. Migration
+backfill preserves source versions and does not invent finalized data. Scores
+are independent of fixtures. Store integer tenths in bigint with unsigned
+32-bit bounds, status checks, unique round/team keys and composite competition
+foreign keys. Decimal objects and plain ASCII decimal text are converted exactly
+without rounding or binary floats. Batch updates are bounded by the 760-cell
+application maximum. Pending-to-final is ordinary entry; changing a final
+observation requires explicit correction with a nonempty reason. Append an
+audit row per changed final observation, preserving the team UUID and historical
+Serie A day even if subsequently remapped. Audit rows are append-only through
+services, not tamper-proof against privileged database writes. Explicit draft
+deletion removes the aggregate and its history; PR 4 must protect revisions.
+
+Calendar replacement preserves finalized observations and refuses to remove
+or remap their rounds. Pending-only rounds may be removed/remapped; added rounds
+receive pending cells. Draft clearing refuses final observations. Active
+competitions may correct fixtures, extend or reconcile pending rounds, rename
+teams and edit metadata; roster membership remains fixed. Completed and
+archived sources are read-only; reopening requires a reason. No-op edits retain
+source versions. All mutations retain account-first aggregate locking.
+
+One normalized CompetitionRules row contains all eleven effective native fields,
+an eight-element PostgreSQL bigint array, format version 1 and either the
+explicit `crd-default-v3.1.4` preset identifier or an empty custom identifier.
+No preset is assigned automatically. Thresholds start at 660 and strictly
+increase, post-eighth step is positive, and enabled home advantage is positive.
+Disabled modifier values are retained. SQL enforces scalar bounds and array
+shape/order; pure validation mirrors the released native contract. Sum each
+team's FINAL scores within UInt32 and conservatively reserve the home bonus for
+any potential home assignment, even when the final cycle may exclude it. These
+checks do not guarantee native resolution or generator feasibility.
+
+The owner explicitly confirms that manual scores are raw observations before
+opponent-dependent adjustments. The confirmation may be revoked only in draft;
+PR 6 must explicitly resolve the basis of imported data before accepting it as
+confirmed. A locked validation report includes stable issue codes, observation
+counts and maximal contiguous finalized prefix. Activation requires a valid
+calendar, full matrix, confirmed raw basis and explicit rules; completion also
+requires every score to be FINAL. Reopen transitions completed to active with a
+reason. Transitions and their lifecycle events are atomic with a single source
+version advance. No Python match resolution, standings or simulation.
 
 ## Snapshot invariants
 

@@ -20,7 +20,7 @@ from .exceptions import (
     CompetitionNotFound,
     StaleSourceVersion,
 )
-from .models import Competition, CompetitionLifecycleEvent, Round
+from .models import Competition, CompetitionLifecycleEvent, Round, Score
 from .validators import (
     MAX_REASON_LENGTH,
     CompetitionMetadata,
@@ -90,6 +90,11 @@ def _require_draft(competition: Competition) -> None:
         raise CompetitionConflict("Only draft competitions can be edited in this phase")
 
 
+def _require_editable(competition: Competition) -> None:
+    if competition.status not in (CompetitionStatus.DRAFT, CompetitionStatus.ACTIVE):
+        raise CompetitionConflict("Only draft or active competitions can be edited")
+
+
 def _advance_source(competition: Competition) -> None:
     """Advance the locked aggregate once for a committed child mutation."""
     competition.source_version = next_source_version(competition.source_version)
@@ -134,10 +139,7 @@ def update_competition(
         competition_id=competition_id,
         expected_source_version=expected_source_version,
     )
-    # PR 1 provides draft editing only. Active source edits require complete
-    # domain validation, introduced with the child records in later PRs.
-    if competition.status != CompetitionStatus.DRAFT:
-        raise CompetitionConflict("Only draft competitions can be edited in this phase")
+    _require_editable(competition)
     data = normalize_metadata(metadata)
     if data == CompetitionMetadata(
         name=competition.name,
@@ -218,5 +220,6 @@ def delete_draft(
     # under this same lock and a protected revision FK before enabling freeze.
     # Explicit aggregate deletion may remove the original calendar; remove
     # its fixtures first so protected team references cannot obstruct cleanup.
+    Score.objects.filter(competition=competition).delete()
     Round.objects.filter(competition=competition).delete()
     competition.delete()
