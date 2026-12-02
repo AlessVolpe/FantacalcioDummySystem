@@ -68,6 +68,8 @@ def django_db_setup(django_db_blocker: DjangoDbBlocker) -> Iterator[None]:
                     "competitions_fixture",
                     "competitions_fixtureparticipation",
                     "competitions_competitionrules",
+                    "competitions_competitionrevision",
+                    "competitions_competitionsportingpolicy",
                     "competitions_score",
                     "competitions_scorecorrection",
                     "competitions_round",

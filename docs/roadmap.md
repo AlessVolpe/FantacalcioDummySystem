@@ -84,7 +84,7 @@ pending. See [competition architecture](architecture/competitions.md),
 | 1 | Competition persistence and ownership | Seasonal private competition, lifecycle, owner-scoped service, migrations, extended guarded PostgreSQL fixture |
 | 2 | Teams and original calendar | Stable UUIDs, directed fixtures, explicit league-round and Serie A mappings, participation and cross-competition constraints |
 | 3 | Scores and rules | Exact integer tenths, pending/final semantics, complete rule configuration and validation |
-| 4 | Immutable revisions | Atomic canonical snapshots, provenance, digest, concurrency and immutability guarantees |
+| 4 | Immutable revisions | Atomic canonical snapshots, declared sporting policy, provenance, digest, concurrency and immutability guarantees |
 | 5 | REST resources | Owner-scoped reads/writes, lifecycle actions, revisions, pagination, Problem Details, CSRF and generated OpenAPI |
 | 6 | Historical imports | Canonical FDS JSON and the supplied Fantagazzetta calendar XLSX layout, bounded preview/apply, explicit mapping and rollback |
 | 7 | Milestone verification | Fresh/forward migration, concurrency, property and authorization tests, security review and combined coverage |
@@ -94,6 +94,13 @@ Keep the package at 0.2.0 through implementation. CRD v3.1.4/wire 1.0 is the
 reference for snapshot semantics, not an executable dependency until 0.4.0.
 No native execution, ranking calculations, alternative calendar generation,
 background jobs or frontend implementation belongs to this milestone.
+
+Before beginning 0.4.0, review the target CRD release and its sporting-rule
+contract. Configurable championship points and ranking criteria (including
+head-to-head mini-tables) are priorities for provider-compatible experiments.
+The v1 snapshot can preserve policies that CRD v3.1.4 cannot execute. Do not
+silently downgrade them; native compatibility must be established by the
+adapter. The CRD milestone and wire evolution are planned separately.
 
 ## Before implementation
 

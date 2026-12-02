@@ -2,7 +2,8 @@
 
 **Status:** PR 1 introduces competition persistence and owner-scoped services;
 PR 2 introduces teams and original calendars; PR 3 introduces scores, rules
-and full lifecycle services. Revisions, imports and REST remain pending.
+and full lifecycle services. PR 4 adds immutable revisions and sporting policy.
+Imports and REST remain pending.
 See [ADR 0010](../adr/0010-competition-ownership-and-lifecycle.md),
 [ADR 0011](../adr/0011-competition-data-and-revisions.md) and
 [ADR 0012](../adr/0012-authorized-competition-import.md).
@@ -129,9 +130,8 @@ writes commit or roll back together. Events are append-only through application
 services; there is no independent event update/delete interface. This is not a
 privileged database tamper-proof log. Permitted hard deletion of a draft removes
 its events with it; this differs from immutable research revisions in PR 4.
-The revision model does not yet exist, so PR 4 must add the no-revisions deletion
-check under the same aggregate lock and protect revision parent references before
-exposing snapshot creation. No other lifecycle operations bypass that lock.
+PR 4 rejects draft deletion when revisions exist under the same aggregate lock
+and protects their parent references. No other lifecycle operations bypass that lock.
 
 ## PR 2: teams and original fixture calendars
 
@@ -213,7 +213,7 @@ observation requires explicit correction with a nonempty reason. Append an
 audit row per changed final observation, preserving the team UUID and historical
 Serie A day even if subsequently remapped. Audit rows are append-only through
 services, not tamper-proof against privileged database writes. Explicit draft
-deletion removes the aggregate and its history; PR 4 must protect revisions.
+deletion removes the aggregate and its history only when no revision exists.
 
 Calendar replacement preserves finalized observations and refuses to remove
 or remap their rounds. Pending-only rounds may be removed/remapped; added rounds
@@ -274,32 +274,96 @@ Likewise, the maximal finalized prefix stops at the first round containing any
 pending score; later final scores do not extend it. Actual resolution and
 simulation readiness are native integration responsibilities.
 
-## Revisions and provenance
+## PR 4: revisions and sporting policy
 
-Store a self-contained FDS snapshot envelope with versioned schema, teams,
-rounds, fixtures, scores, effective rules and research-relevant provenance.
-Separate transport metadata and reported provider outcomes from native inputs.
-No mutable foreign record may be needed to reconstruct the historical native
-input. Freeze explicitly in a locked transaction; reject invalid/incomplete
-source data. Revision numbers are competition-local, unique and monotonic.
-A correction produces a new source version and may produce a new revision;
-never updates a previous snapshot. Archive does not destroy revisions.
+`CompetitionSportingPolicy` stores explicit unsigned 32-bit win, draw and loss
+points and a nonempty ordered sequence of unique criteria (maximum six), which
+must include championship points. Criteria are `championship_points`,
+`fantasy_total`, `goal_difference`, `goals_for`, `goals_against`, `head_to_head`.
+Their ordering is significant. Version 1 distinguishes `declared` from the
+explicitly selected `native_reference` configuration (3/1/0 with the first
+three criteria in that order). Absence means unknown, not a default. No policy
+is assigned during migration. Owner-scoped reads and draft/active mutations
+use the aggregate lock and source-version check. No-op replacement preserves
+versions. Completed sources must reopen; archived sources cannot be edited.
+Policy storage does not implement ranking, award points or verify provider
+head-to-head semantics. Unsupported and unknown policies are valid to freeze.
 
-Proposed canonical format for v1: UTF-8 JSON, sorted object keys, compact
-separators, no non-finite numbers, no binary floats for scores/rules; order teams
-by UUID bytes, rounds by league ordinal, fixtures by home/away UUID, and scores
-by mapped matchday and team UUID. Specify exact encoding, included fields and
-provenance normalization in the revision PR, then record SHA-256 of the
-canonical bytes. Use an independently versioned canonicalization contract;
-do not derive digest from JSONB's arbitrary storage ordering. The digest is an
-integrity/reproducibility aid, not proof of authenticity or an authorization key.
+`CompetitionRevision` stores an immutable self-contained JSONB snapshot, UUIDv4,
+positive competition-local bigint revision number, source version, format
+version, lowercase SHA-256 digest, protected competition and creator references,
+UTC creation time and optional normalized reason (500 characters). Freeze only
+valid draft/active/completed sources, including pending observations. Reject
+archived sources and stale versions before idempotent lookup. The account-first
+aggregate lock serializes freeze with edits, archival and deletion. Repeated
+freeze of the same source version returns the original revision, including its
+original reason and creation metadata. A different source version gets a new
+revision even if its digest matches an earlier revision. A freeze does not
+advance source version or update the source timestamp. Database uniqueness
+applies to `(competition, revision_number)` and `(competition, source_version)`.
 
-Enforce snapshot immutability in ordinary database operations as well as
-services. A database trigger or equivalently tested mechanism should reject
-updates/deletes of revision rows; protect parent references. Do not claim that
-application-level read-only serializers or JSONB alone provide immutability.
-Production role separation remains deferred to deployment. Future retention or
-lawful erasure requires an explicit policy and controlled migration/operations.
+### FDS snapshot v1
+
+The independent FDS format is not a CRD request envelope. The exact v1 root
+fields are:
+
+| Field | Contents |
+| --- | --- |
+| `format_version` | Integer 1 |
+| `competition` | `uuid`, `name`, `description`, `season_start_year` |
+| `teams` | Objects with `uuid`, `name` |
+| `rounds` | `league_ordinal`, `serie_a_matchday`, `fixtures` with `home_uuid`, `away_uuid` |
+| `scores` | `team_uuid`, `serie_a_matchday`, `points_tenths`, `status` |
+| `rules` | `format_version`, `preset` (empty for custom), complete eleven-field `configuration` |
+| `score_basis` | `team_intrinsic_confirmed` (includes intrinsic bonuses, excludes opponent-dependent adjustments) |
+| `sporting_policy` | Null if unknown; otherwise `format_version`, `origin`, `championship_points` (`win`, `draw`, `loss`), ordered `ranking_criteria` |
+| `native_reference` | `engine` (`CRD`), `release` (`3.1.4`), `wire_version` (`1.0`), `policy_compatibility` |
+| `provenance` | `format_version` (1), `imports` (empty array until PR 6 defines evidence records) |
+
+Compatibility is a conservative static comparison of sporting policy only:
+`unknown_policy`, `reference_compatible` for the exact native reference
+configuration, or `unsupported_policy` otherwise. This does not certify
+native execution, calendar generation feasibility or provider equivalence.
+Do not silently substitute native ranking policy for unknown or unsupported
+policy. A later adapter must resolve compatibility with its actual engine.
+PR 6 explicitly defines bounded import evidence and includes it in source
+versioning and snapshot projection; previously frozen documents never change.
+Reported provider goals and source evidence remain separate from native inputs.
+
+### Canonical content identity
+
+Hash the entire versioned snapshot, not the revision envelope. Exclude source
+version, revision ID/number, creation reason, creator, timestamps, lifecycle
+status and internal database row IDs. Include historical competition and team
+names, rules/preset, policy/origin, basis and provenance. This is content identity
+within the competition, not a cross-competition deduplication key.
+
+Version 1 uses Python JSON semantics with keys sorted by Unicode code point,
+compact separators `,` and `:`, UTF-8, no BOM or trailing newline, literal
+Unicode (standard JSON control-character escapes), no Unicode normalization.
+Only JSON objects with string keys, arrays, strings, booleans, null and signed
+64-bit integers are permitted; reject floats, invalid Unicode and embedded NUL.
+Bound canonical bytes to 512 KiB and nesting depth to 16 (root depth zero).
+Teams sort by binary UUID; rounds by league ordinal; fixtures by directed
+home/away UUID pair; scores by mapped day and team UUID. UUID strings are
+lowercase standard hyphenated values. Preserve ordered rule criteria and
+thresholds. SHA-256 is lowercase hexadecimal of these canonical bytes.
+This is not RFC 8785. Re-encode JSONB on content retrieval and idempotent
+freeze to verify the digest and parent/format. Metadata-only listing defers
+snapshot loading. A digest is not a signature, authorization key or proof
+against a privileged actor changing both content and digest.
+
+Migration 0004 adds sporting policy and revision tables. PostgreSQL enforces
+policy array shape, allowed unique criteria and native-reference consistency,
+revision uniqueness, versions, digest syntax and matching snapshot header.
+A BEFORE UPDATE OR DELETE trigger rejects all row mutations, including no-op
+updates. The service validates full source content before INSERT; the trigger
+is not an INSERT authorization mechanism. Parent and creator references are
+protected; archived revisions remain readable. Explicitly prohibit draft
+hard deletion when a revision exists before collecting children. DDL, TRUNCATE,
+trigger disabling, database ownership and controlled migration/erasure remain
+outside the ordinary-DML boundary; deployment role separation is still required.
+No execution, HTTP revision endpoint or import parser is introduced here.
 
 ## Integration and API
 
