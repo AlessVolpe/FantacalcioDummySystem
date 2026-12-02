@@ -85,6 +85,10 @@ OPERATIONS: dict[str, tuple[str, ...]] = {
     "{competition_id}/revisions/": ("get", "post"),
     "{competition_id}/revisions/{revision_id}/": ("get",),
     "{competition_id}/revisions/{revision_id}/snapshot/": ("get",),
+    "{competition_id}/imports/preview/": ("post",),
+    "{competition_id}/imports/apply/": ("post",),
+    "{competition_id}/imports/": ("get",),
+    "{competition_id}/imports/{import_id}/": ("get",),
 }
 
 
@@ -125,7 +129,10 @@ def test_all_competition_operations_require_authentication_and_match_schema() ->
             )
             assert MEDIA_TYPE in contract["responses"]["403"]["content"]
             path = BASE + route.format(
-                competition_id=COMPETITION, team_id=TEAM, revision_id=REVISION
+                competition_id=COMPETITION,
+                team_id=TEAM,
+                revision_id=REVISION,
+                import_id=REVISION,
             )
             result = browser.generic(
                 method.upper(),

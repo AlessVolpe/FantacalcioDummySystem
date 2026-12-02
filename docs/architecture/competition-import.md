@@ -1,6 +1,7 @@
 # Historical competition import contract
 
-**Status:** accepted format scope; parser and endpoints pending (0.3.0 PR 6).
+**Status:** historical layout and design reference. See the [implemented PR 6
+contract](competition-import-v1.md) for precise limits, routes and formats.
 See [ADR 0012](../adr/0012-authorized-competition-import.md). This reference
 was established from the maintainer-supplied `Calendario_2026-2027.xlsx` export.
 The original workbook and its private league identifiers are not repository

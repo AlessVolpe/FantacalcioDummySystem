@@ -3,7 +3,7 @@
 **Status:** PR 1 introduces competition persistence and owner-scoped services;
 PR 2 introduces teams and original calendars; PR 3 introduces scores, rules
 and full lifecycle services. PR 4 adds immutable revisions and sporting policy.
-PR 5 exposes [private REST resources](competition-api.md). Imports remain pending.
+PR 5 exposes [private REST resources](competition-api.md). PR 6 adds [authorized imports](competition-import-v1.md).
 See [ADR 0010](../adr/0010-competition-ownership-and-lifecycle.md),
 [ADR 0011](../adr/0011-competition-data-and-revisions.md) and
 [ADR 0012](../adr/0012-authorized-competition-import.md).

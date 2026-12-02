@@ -139,8 +139,11 @@ def build_snapshot(
     preset: str,
     score_basis_confirmed: bool,
     policy: SportingPolicy | None,
+    import_evidence: Sequence[dict[str, object]] = (),
 ) -> dict[str, object]:
     """Build from validated source values; no database identity or time dependency."""
+    if len(import_evidence) > 1:
+        raise InvalidCompetition("At most one effective import evidence record")
     if score_basis_confirmed is not True:
         raise InvalidCompetition("Score basis must be confirmed")
     if rules_format_version != RULE_FORMAT_VERSION or preset not in (
@@ -198,8 +201,7 @@ def build_snapshot(
         }
         for item in canonical_scores
     ]
-    # PR 6 defines the bounded import-evidence record schema before populating it.
-    imports: list[dict[str, object]] = []
+    imports = list(import_evidence)
     return {
         "format_version": SNAPSHOT_FORMAT_VERSION,
         "competition": {

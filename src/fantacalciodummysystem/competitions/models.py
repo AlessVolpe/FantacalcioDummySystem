@@ -519,3 +519,49 @@ class CompetitionRevision(models.Model):
                 name="competition_revision_digest_valid",
             ),
         ]
+
+
+class CompetitionImport(models.Model):
+    """Effective authorized import evidence; raw upload bytes are never stored."""
+
+    if TYPE_CHECKING:
+        competition_id: uuid.UUID
+        created_by_id: uuid.UUID
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    competition = models.ForeignKey(
+        Competition, on_delete=models.CASCADE, related_name="imports"
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="created_competition_imports",
+    )
+    source_version = models.PositiveBigIntegerField(editable=False)
+    source_format = models.CharField(max_length=40, editable=False)
+    source_sha256 = models.CharField(max_length=64, editable=False)
+    evidence = models.JSONField(editable=False)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        ordering = ["-source_version"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["competition", "source_version"],
+                name="competition_import_source_unique",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(source_version__gte=2),
+                name="competition_import_version_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    source_format__in=["fds-json-v1", "fantacalcio-calendar-xlsx-v1"]
+                ),
+                name="competition_import_format_valid",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(source_sha256__regex=r"^[0-9a-f]{64}$"),
+                name="competition_import_digest_valid",
+            ),
+        ]
