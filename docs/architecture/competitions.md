@@ -3,7 +3,7 @@
 **Status:** PR 1 introduces competition persistence and owner-scoped services;
 PR 2 introduces teams and original calendars; PR 3 introduces scores, rules
 and full lifecycle services. PR 4 adds immutable revisions and sporting policy.
-Imports and REST remain pending.
+PR 5 exposes [private REST resources](competition-api.md). Imports remain pending.
 See [ADR 0010](../adr/0010-competition-ownership-and-lifecycle.md),
 [ADR 0011](../adr/0011-competition-data-and-revisions.md) and
 [ADR 0012](../adr/0012-authorized-competition-import.md).
@@ -105,7 +105,8 @@ list/read, draft creation and metadata editing, archive, and draft deletion.
 The full transition policy is defined now; activation, completion and reopening
 are not exposed until complete domain validation exists. A draft's season can
 be corrected before activation. Archived competitions are terminal and readable.
-No REST resource or competition admin registration is introduced.
+PR 1 introduced no REST resource or competition admin registration; PR 5
+exposes the domain through the private API, without admin registration.
 
 Call services with a trusted authenticated actor UUID (never an owner ID chosen
 by an untrusted payload). Check the actor's persisted active/verified state.
@@ -120,7 +121,7 @@ services must preserve this lock order. Require the expected positive source
 version on update, archive and delete; compare it after acquiring the lock.
 Reject stale or exhausted versions without mutation. A normalized no-op does
 not modify timestamps or increment the version. Map domain access, not-found,
-validation and conflict errors to the established HTTP conventions in PR 5.
+validation and conflict errors to the established HTTP conventions (PR 5).
 
 `CompetitionLifecycleEvent` records creation and state transitions with actor,
 previous/new state, source version, UTC timestamp and an optional reason (up to

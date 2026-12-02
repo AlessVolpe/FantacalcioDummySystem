@@ -52,6 +52,7 @@ def test_all_initial_operations_match_runtime(monkeypatch: pytest.MonkeyPatch) -
     actual = {
         (method, path)
         for path, item in paths.items()
+        if not path.startswith(BASE + "competitions/")
         for method in item
         if method in {"get", "post", "patch", "put", "delete", "head", "options"}
     }

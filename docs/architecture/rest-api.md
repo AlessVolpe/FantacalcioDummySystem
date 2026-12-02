@@ -21,8 +21,10 @@ CSRF middleware rather than convert the account lifecycle to DRF.
 
 The strict DRF JSON parser accepts UTF-8, rejects duplicate object members,
 nonstandard JSON constants and floating-point overflow into infinity, and
-bounds input at 16 KiB. Future large import endpoints must choose a separate
-documented bounded parser. Django's legacy authentication parser retains its
+bounds ordinary input at 16 KiB. PR 5 reuses the strict implementation with a
+256 KiB limit for calendar replacement, score updates and explicit score
+corrections only. Future large import endpoints must choose a separate
+documented bounded parser. See [competition HTTP resources](competition-api.md). Django's legacy authentication parser retains its
 established 400 response for invalid bodies,
 including unsupported content types. DRF distinguishes 400 (invalid JSON or
 fields), 413 (oversized JSON) and 415 (unsupported media type). DRF resources
@@ -104,8 +106,9 @@ repeated or oversized parameters return 400; a nonexistent page returns 404.
 `last` and unlimited results are not supported. Responses have `count`, `next`,
 `previous` and `results`. Count and offset pagination are not a snapshot
 consistency guarantee under concurrent writes. Cursor pagination can be
-introduced for large experiment collections later. No competition collection
-is implemented in this milestone.
+introduced for large experiment collections later. PR 5 exposes paginated
+competition, team, revision and audit listings; bounded calendars and score
+matrices are complete aggregate projections.
 
 ## Health
 
@@ -166,12 +169,13 @@ against the resolved lockfile, rather than hand-authoring generator output.
 
 ## Scope and verification
 
-No new database models or migrations are introduced. Authentication lifecycle
-regression tests must continue passing. Run database-free tests for parser,
+No new database models or migrations are introduced by the HTTP layer.
+Authentication lifecycle regression tests must continue passing. Run database-free tests for parser,
 serializer, permissions, error responses, pagination and schema contracts;
 run the guarded PostgreSQL suite for authenticated profile updates and readiness.
 Run Ruff, strict mypy, Django checks, schema validation/drift and dependency
-security checks before merging. Competition permissions and collections, native
-integration, React, background processing and operational readiness beyond
-PostgreSQL remain future milestones. Production email flow activation and
+security checks before merging. Competition permissions and collections are implemented in PR 5 and verified
+through the same static and guarded PostgreSQL suites. Native integration,
+React, background processing and operational readiness beyond PostgreSQL
+remain future milestones. Production email flow activation and
 operational security remain deferred.

@@ -2,6 +2,7 @@
 
 """Explicit, locked revision creation and private integrity-checked reads."""
 
+from dataclasses import dataclass
 from uuid import UUID
 
 from django.db import transaction
@@ -80,14 +81,20 @@ def verify_revision(revision: CompetitionRevision) -> None:
         raise RevisionIntegrityError("Revision digest mismatch")
 
 
+@dataclass(frozen=True, slots=True)
+class RevisionFreezeResult:
+    revision: CompetitionRevision
+    created: bool
+
+
 @transaction.atomic
-def freeze_revision(
+def freeze_revision_result(
     *,
     actor_id: UUID,
     competition_id: UUID,
     expected_source_version: int,
     reason: str = "",
-) -> CompetitionRevision:
+) -> RevisionFreezeResult:
     competition = _locked_competition(
         actor_id=actor_id,
         competition_id=competition_id,
@@ -110,12 +117,12 @@ def freeze_revision(
             raise RevisionIntegrityError(
                 "Source content changed without a source version advance"
             )
-        return existing
+        return RevisionFreezeResult(existing, False)
     last = revisions.only("revision_number").order_by("-revision_number").first()
     number = last.revision_number + 1 if last is not None else 1
     if number > MAX_SOURCE_VERSION:
         raise CompetitionConflict("Competition revision number exhausted")
-    return CompetitionRevision.objects.create(
+    revision = CompetitionRevision.objects.create(
         competition=competition,
         revision_number=number,
         source_version=competition.source_version,
@@ -125,6 +132,23 @@ def freeze_revision(
         created_by_id=actor_id,
         reason=clean_reason,
     )
+    return RevisionFreezeResult(revision, True)
+
+
+def freeze_revision(
+    *,
+    actor_id: UUID,
+    competition_id: UUID,
+    expected_source_version: int,
+    reason: str = "",
+) -> CompetitionRevision:
+    """Retain the existing domain interface for non-HTTP callers."""
+    return freeze_revision_result(
+        actor_id=actor_id,
+        competition_id=competition_id,
+        expected_source_version=expected_source_version,
+        reason=reason,
+    ).revision
 
 
 def list_revisions(

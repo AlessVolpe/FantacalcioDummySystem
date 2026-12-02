@@ -34,6 +34,7 @@ DETAILS = {
     "method_not_allowed": "The HTTP method is not supported here.",
     "not_acceptable": "The requested response representation is not supported.",
     "conflict": "The request conflicts with the current resource state.",
+    "stale_source_version": "The competition has changed since it was retrieved.",
     "payload_too_large": "The request body exceeds the permitted size.",
     "unsupported_media_type": "The request media type is not supported.",
     "rate_limited": "Too many requests. Try again later.",

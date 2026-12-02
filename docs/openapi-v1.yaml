@@ -648,6 +648,5440 @@ paths:
               - display_name
               - password
               additionalProperties: false
+  /api/v1/competitions/:
+    get:
+      operationId: competitionList
+      summary: List owned competitions
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  next:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  previous:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        name:
+                          type: string
+                          minLength: 1
+                          maxLength: 150
+                        description:
+                          type: string
+                          minLength: 0
+                          maxLength: 2000
+                        season_start_year:
+                          type: integer
+                          minimum: 1988
+                          maximum: 9998
+                        season_label:
+                          type: string
+                        status:
+                          type: string
+                          enum:
+                          - draft
+                          - active
+                          - completed
+                          - archived
+                        source_version:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        score_basis_confirmed:
+                          type: boolean
+                        created_at:
+                          type: string
+                          format: date-time
+                        updated_at:
+                          type: string
+                          format: date-time
+                        archived_at:
+                          anyOf:
+                          - type: string
+                            format: date-time
+                          - type: 'null'
+                      required:
+                      - id
+                      - name
+                      - description
+                      - season_start_year
+                      - season_label
+                      - status
+                      - source_version
+                      - score_basis_confirmed
+                      - created_at
+                      - updated_at
+                      - archived_at
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 100
+                required:
+                - count
+                - next
+                - previous
+                - results
+                additionalProperties: false
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - draft
+          - active
+          - completed
+          - archived
+      - name: season_start_year
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1988
+          maximum: 9998
+    post:
+      operationId: competitionCreate
+      summary: Create a draft competition
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 150
+                  description:
+                    type: string
+                    minLength: 0
+                    maxLength: 2000
+                  season_start_year:
+                    type: integer
+                    minimum: 1988
+                    maximum: 9998
+                  season_label:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - draft
+                    - active
+                    - completed
+                    - archived
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  score_basis_confirmed:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  archived_at:
+                    anyOf:
+                    - type: string
+                      format: date-time
+                    - type: 'null'
+                required:
+                - id
+                - name
+                - description
+                - season_start_year
+                - season_label
+                - status
+                - source_version
+                - score_basis_confirmed
+                - created_at
+                - updated_at
+                - archived_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 150
+                season_start_year:
+                  type: integer
+                  minimum: 1988
+                  maximum: 9998
+                description:
+                  type: string
+                  minLength: 0
+                  maxLength: 2000
+              required:
+              - name
+              - season_start_year
+              additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+  /api/v1/competitions/{competition_id}/:
+    get:
+      operationId: competitionRead
+      summary: Read a competition
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 150
+                  description:
+                    type: string
+                    minLength: 0
+                    maxLength: 2000
+                  season_start_year:
+                    type: integer
+                    minimum: 1988
+                    maximum: 9998
+                  season_label:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - draft
+                    - active
+                    - completed
+                    - archived
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  score_basis_confirmed:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  archived_at:
+                    anyOf:
+                    - type: string
+                      format: date-time
+                    - type: 'null'
+                required:
+                - id
+                - name
+                - description
+                - season_start_year
+                - season_label
+                - status
+                - source_version
+                - score_basis_confirmed
+                - created_at
+                - updated_at
+                - archived_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    patch:
+      operationId: competitionUpdate
+      summary: Update competition metadata
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 150
+                  description:
+                    type: string
+                    minLength: 0
+                    maxLength: 2000
+                  season_start_year:
+                    type: integer
+                    minimum: 1988
+                    maximum: 9998
+                  season_label:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - draft
+                    - active
+                    - completed
+                    - archived
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  score_basis_confirmed:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  archived_at:
+                    anyOf:
+                    - type: string
+                      format: date-time
+                    - type: 'null'
+                required:
+                - id
+                - name
+                - description
+                - season_start_year
+                - season_label
+                - status
+                - source_version
+                - score_basis_confirmed
+                - created_at
+                - updated_at
+                - archived_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 150
+                season_start_year:
+                  type: integer
+                  minimum: 1988
+                  maximum: 9998
+                description:
+                  type: string
+                  minLength: 0
+                  maxLength: 2000
+              required: []
+              additionalProperties: false
+              minProperties: 1
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+    delete:
+      operationId: competitionDelete
+      summary: Delete an eligible draft
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '204':
+          description: Successful response
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/activate/:
+    post:
+      operationId: competitionActivate
+      summary: Activate a valid competition
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 150
+                  description:
+                    type: string
+                    minLength: 0
+                    maxLength: 2000
+                  season_start_year:
+                    type: integer
+                    minimum: 1988
+                    maximum: 9998
+                  season_label:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - draft
+                    - active
+                    - completed
+                    - archived
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  score_basis_confirmed:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  archived_at:
+                    anyOf:
+                    - type: string
+                      format: date-time
+                    - type: 'null'
+                required:
+                - id
+                - name
+                - description
+                - season_start_year
+                - season_label
+                - status
+                - source_version
+                - score_basis_confirmed
+                - created_at
+                - updated_at
+                - archived_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 0
+                  maxLength: 500
+              required: []
+              additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/archive/:
+    post:
+      operationId: competitionArchive
+      summary: Archive a competition
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 150
+                  description:
+                    type: string
+                    minLength: 0
+                    maxLength: 2000
+                  season_start_year:
+                    type: integer
+                    minimum: 1988
+                    maximum: 9998
+                  season_label:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - draft
+                    - active
+                    - completed
+                    - archived
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  score_basis_confirmed:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  archived_at:
+                    anyOf:
+                    - type: string
+                      format: date-time
+                    - type: 'null'
+                required:
+                - id
+                - name
+                - description
+                - season_start_year
+                - season_label
+                - status
+                - source_version
+                - score_basis_confirmed
+                - created_at
+                - updated_at
+                - archived_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 0
+                  maxLength: 500
+              required: []
+              additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/calendar/:
+    get:
+      operationId: competitionCalendarRead
+      summary: Read the original calendar
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  rounds:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        league_ordinal:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        serie_a_matchday:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        fixtures:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                pattern: ^[1-9][0-9]{0,18}$
+                                maxLength: 19
+                                description: Decimal signed-bigint identifier/version,
+                                  1–9223372036854775807.
+                              home_team_id:
+                                type: string
+                                format: uuid
+                                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                              away_team_id:
+                                type: string
+                                format: uuid
+                                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                            required:
+                            - id
+                            - home_team_id
+                            - away_team_id
+                            additionalProperties: false
+                          minItems: 1
+                          maxItems: 10
+                      required:
+                      - id
+                      - league_ordinal
+                      - serie_a_matchday
+                      - fixtures
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 38
+                required:
+                - source_version
+                - rounds
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    put:
+      operationId: competitionCalendarReplace
+      summary: Replace the original calendar
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  rounds:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        league_ordinal:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        serie_a_matchday:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        fixtures:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                pattern: ^[1-9][0-9]{0,18}$
+                                maxLength: 19
+                                description: Decimal signed-bigint identifier/version,
+                                  1–9223372036854775807.
+                              home_team_id:
+                                type: string
+                                format: uuid
+                                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                              away_team_id:
+                                type: string
+                                format: uuid
+                                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                            required:
+                            - id
+                            - home_team_id
+                            - away_team_id
+                            additionalProperties: false
+                          minItems: 1
+                          maxItems: 10
+                      required:
+                      - id
+                      - league_ordinal
+                      - serie_a_matchday
+                      - fixtures
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 38
+                required:
+                - source_version
+                - rounds
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rounds:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      league_ordinal:
+                        type: integer
+                        minimum: 1
+                        maximum: 38
+                      serie_a_matchday:
+                        type: integer
+                        minimum: 1
+                        maximum: 38
+                      fixtures:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            home_team_id:
+                              type: string
+                              format: uuid
+                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                            away_team_id:
+                              type: string
+                              format: uuid
+                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                          required:
+                          - home_team_id
+                          - away_team_id
+                          additionalProperties: false
+                        minItems: 1
+                        maxItems: 10
+                    required:
+                    - league_ordinal
+                    - serie_a_matchday
+                    - fixtures
+                    additionalProperties: false
+                  minItems: 1
+                  maxItems: 38
+              required:
+              - rounds
+              additionalProperties: false
+        description: 'Maximum JSON body: 256 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+    delete:
+      operationId: competitionCalendarClear
+      summary: Clear an eligible draft calendar
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '204':
+          description: Successful response
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/complete/:
+    post:
+      operationId: competitionComplete
+      summary: Complete an all-final competition
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 150
+                  description:
+                    type: string
+                    minLength: 0
+                    maxLength: 2000
+                  season_start_year:
+                    type: integer
+                    minimum: 1988
+                    maximum: 9998
+                  season_label:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - draft
+                    - active
+                    - completed
+                    - archived
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  score_basis_confirmed:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  archived_at:
+                    anyOf:
+                    - type: string
+                      format: date-time
+                    - type: 'null'
+                required:
+                - id
+                - name
+                - description
+                - season_start_year
+                - season_label
+                - status
+                - source_version
+                - score_basis_confirmed
+                - created_at
+                - updated_at
+                - archived_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 0
+                  maxLength: 500
+              required: []
+              additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/lifecycle-events/:
+    get:
+      operationId: competitionLifecycleEvents
+      summary: List lifecycle events
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  next:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  previous:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        actor_id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        from_status:
+                          anyOf:
+                          - type: string
+                            enum:
+                            - draft
+                            - active
+                            - completed
+                            - archived
+                          - type: 'null'
+                        to_status:
+                          type: string
+                          enum:
+                          - draft
+                          - active
+                          - completed
+                          - archived
+                        source_version:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        occurred_at:
+                          type: string
+                          format: date-time
+                        reason:
+                          type: string
+                          minLength: 0
+                          maxLength: 500
+                      required:
+                      - id
+                      - actor_id
+                      - from_status
+                      - to_status
+                      - source_version
+                      - occurred_at
+                      - reason
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 100
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                required:
+                - count
+                - next
+                - previous
+                - results
+                - source_version
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+  /api/v1/competitions/{competition_id}/reopen/:
+    post:
+      operationId: competitionReopen
+      summary: Reopen a completed competition
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 150
+                  description:
+                    type: string
+                    minLength: 0
+                    maxLength: 2000
+                  season_start_year:
+                    type: integer
+                    minimum: 1988
+                    maximum: 9998
+                  season_label:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - draft
+                    - active
+                    - completed
+                    - archived
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  score_basis_confirmed:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  archived_at:
+                    anyOf:
+                    - type: string
+                      format: date-time
+                    - type: 'null'
+                required:
+                - id
+                - name
+                - description
+                - season_start_year
+                - season_label
+                - status
+                - source_version
+                - score_basis_confirmed
+                - created_at
+                - updated_at
+                - archived_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+              required:
+              - reason
+              additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/revisions/:
+    get:
+      operationId: competitionRevisionList
+      summary: List immutable revision metadata
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  next:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  previous:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        revision_number:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        source_version:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        format_version:
+                          type: integer
+                          const: 1
+                        content_sha256:
+                          type: string
+                          pattern: ^[0-9a-f]{64}$
+                        created_by_id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        created_at:
+                          type: string
+                          format: date-time
+                        reason:
+                          type: string
+                          minLength: 0
+                          maxLength: 500
+                      required:
+                      - id
+                      - revision_number
+                      - source_version
+                      - format_version
+                      - content_sha256
+                      - created_by_id
+                      - created_at
+                      - reason
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 100
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                required:
+                - count
+                - next
+                - previous
+                - results
+                - source_version
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+    post:
+      operationId: competitionRevisionFreeze
+      summary: Freeze or reuse an immutable revision
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '201':
+          description: New immutable revision created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  revision_number:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  format_version:
+                    type: integer
+                    const: 1
+                  content_sha256:
+                    type: string
+                    pattern: ^[0-9a-f]{64}$
+                  created_by_id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  created_at:
+                    type: string
+                    format: date-time
+                  reason:
+                    type: string
+                    minLength: 0
+                    maxLength: 500
+                required:
+                - id
+                - revision_number
+                - source_version
+                - format_version
+                - content_sha256
+                - created_by_id
+                - created_at
+                - reason
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '200':
+          description: Existing same-version revision reused.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  revision_number:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  format_version:
+                    type: integer
+                    const: 1
+                  content_sha256:
+                    type: string
+                    pattern: ^[0-9a-f]{64}$
+                  created_by_id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  created_at:
+                    type: string
+                    format: date-time
+                  reason:
+                    type: string
+                    minLength: 0
+                    maxLength: 500
+                required:
+                - id
+                - revision_number
+                - source_version
+                - format_version
+                - content_sha256
+                - created_by_id
+                - created_at
+                - reason
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  minLength: 0
+                  maxLength: 500
+              required: []
+              additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/revisions/{revision_id}/:
+    get:
+      operationId: competitionRevisionRead
+      summary: Read an integrity-verified immutable revision
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  revision_number:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  format_version:
+                    type: integer
+                    const: 1
+                  content_sha256:
+                    type: string
+                    pattern: ^[0-9a-f]{64}$
+                  created_by_id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  created_at:
+                    type: string
+                    format: date-time
+                  reason:
+                    type: string
+                    minLength: 0
+                    maxLength: 500
+                  snapshot:
+                    type: object
+                    properties:
+                      format_version:
+                        type: integer
+                        const: 1
+                      competition:
+                        type: object
+                        properties:
+                          uuid:
+                            type: string
+                            format: uuid
+                            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                          name:
+                            type: string
+                            minLength: 1
+                            maxLength: 150
+                          description:
+                            type: string
+                            minLength: 0
+                            maxLength: 2000
+                          season_start_year:
+                            type: integer
+                            minimum: 1988
+                            maximum: 9998
+                        required:
+                        - uuid
+                        - name
+                        - description
+                        - season_start_year
+                        additionalProperties: false
+                      teams:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            uuid:
+                              type: string
+                              format: uuid
+                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 255
+                              description: Trimmed nonempty name, at most 255 UTF-8
+                                bytes.
+                          required:
+                          - uuid
+                          - name
+                          additionalProperties: false
+                        minItems: 2
+                        maxItems: 20
+                      rounds:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            league_ordinal:
+                              type: integer
+                              minimum: 1
+                              maximum: 38
+                            serie_a_matchday:
+                              type: integer
+                              minimum: 1
+                              maximum: 38
+                            fixtures:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  home_uuid:
+                                    type: string
+                                    format: uuid
+                                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                  away_uuid:
+                                    type: string
+                                    format: uuid
+                                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                required:
+                                - home_uuid
+                                - away_uuid
+                                additionalProperties: false
+                              minItems: 1
+                              maxItems: 10
+                          required:
+                          - league_ordinal
+                          - serie_a_matchday
+                          - fixtures
+                          additionalProperties: false
+                        minItems: 1
+                        maxItems: 38
+                      scores:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            team_uuid:
+                              type: string
+                              format: uuid
+                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                            serie_a_matchday:
+                              type: integer
+                              minimum: 1
+                              maximum: 38
+                            points_tenths:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            status:
+                              type: string
+                              enum:
+                              - FINAL
+                              - PENDING
+                          required:
+                          - team_uuid
+                          - serie_a_matchday
+                          - points_tenths
+                          - status
+                          additionalProperties: false
+                        minItems: 2
+                        maxItems: 760
+                      rules:
+                        type: object
+                        properties:
+                          format_version:
+                            type: integer
+                            const: 1
+                          preset:
+                            type: string
+                            enum:
+                            - ''
+                            - crd-default-v3.1.4
+                          configuration:
+                            type: object
+                            properties:
+                              goal_thresholds_tenths:
+                                type: array
+                                items:
+                                  type: integer
+                                  minimum: 0
+                                  maximum: 4294967295
+                                minItems: 8
+                                maxItems: 8
+                              post_eighth_step_tenths:
+                                type: integer
+                                minimum: 1
+                                maximum: 4294967295
+                              limit_victory_enabled:
+                                type: boolean
+                              limit_victory_max_gap_tenths:
+                                type: integer
+                                minimum: 0
+                                maximum: 4294967295
+                              limit_victory_include_subthreshold:
+                                type: boolean
+                              limit_draw_enabled:
+                                type: boolean
+                              limit_draw_min_gap_tenths:
+                                type: integer
+                                minimum: 0
+                                maximum: 4294967295
+                              limit_draw_include_subthreshold:
+                                type: boolean
+                              home_advantage_enabled:
+                                type: boolean
+                              home_advantage_tenths:
+                                type: integer
+                                minimum: 0
+                                maximum: 4294967295
+                              home_advantage_exclude_final_cycle:
+                                type: boolean
+                            required:
+                            - goal_thresholds_tenths
+                            - post_eighth_step_tenths
+                            - limit_victory_enabled
+                            - limit_victory_max_gap_tenths
+                            - limit_victory_include_subthreshold
+                            - limit_draw_enabled
+                            - limit_draw_min_gap_tenths
+                            - limit_draw_include_subthreshold
+                            - home_advantage_enabled
+                            - home_advantage_tenths
+                            - home_advantage_exclude_final_cycle
+                            additionalProperties: false
+                        required:
+                        - format_version
+                        - preset
+                        - configuration
+                        additionalProperties: false
+                      score_basis:
+                        type: string
+                        const: team_intrinsic_confirmed
+                      sporting_policy:
+                        anyOf:
+                        - type: object
+                          properties:
+                            format_version:
+                              type: integer
+                              const: 1
+                            origin:
+                              type: string
+                              enum:
+                              - declared
+                              - native_reference
+                            championship_points:
+                              type: object
+                              properties:
+                                win:
+                                  type: integer
+                                  minimum: 0
+                                  maximum: 4294967295
+                                draw:
+                                  type: integer
+                                  minimum: 0
+                                  maximum: 4294967295
+                                loss:
+                                  type: integer
+                                  minimum: 0
+                                  maximum: 4294967295
+                              required:
+                              - win
+                              - draw
+                              - loss
+                              additionalProperties: false
+                            ranking_criteria:
+                              type: array
+                              items:
+                                type: string
+                                enum:
+                                - championship_points
+                                - fantasy_total
+                                - goal_difference
+                                - goals_for
+                                - goals_against
+                                - head_to_head
+                              minItems: 1
+                              maxItems: 6
+                              uniqueItems: true
+                          required:
+                          - format_version
+                          - origin
+                          - championship_points
+                          - ranking_criteria
+                          additionalProperties: false
+                        - type: 'null'
+                      native_reference:
+                        type: object
+                        properties:
+                          engine:
+                            type: string
+                            const: CRD
+                          release:
+                            type: string
+                            const: 3.1.4
+                          wire_version:
+                            type: string
+                            const: '1.0'
+                          policy_compatibility:
+                            type: string
+                            enum:
+                            - reference_compatible
+                            - unsupported_policy
+                            - unknown_policy
+                        required:
+                        - engine
+                        - release
+                        - wire_version
+                        - policy_compatibility
+                        additionalProperties: false
+                      provenance:
+                        type: object
+                        properties:
+                          format_version:
+                            type: integer
+                            const: 1
+                          imports:
+                            type: array
+                            items:
+                              type: object
+                            minItems: 0
+                            maxItems: 0
+                        required:
+                        - format_version
+                        - imports
+                        additionalProperties: false
+                    required:
+                    - format_version
+                    - competition
+                    - teams
+                    - rounds
+                    - scores
+                    - rules
+                    - score_basis
+                    - sporting_policy
+                    - native_reference
+                    - provenance
+                    additionalProperties: false
+                required:
+                - id
+                - revision_number
+                - source_version
+                - format_version
+                - content_sha256
+                - created_by_id
+                - created_at
+                - reason
+                - snapshot
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: revision_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+  /api/v1/competitions/{competition_id}/revisions/{revision_id}/snapshot/:
+    get:
+      operationId: competitionSnapshotDownload
+      summary: Download canonical FDS snapshot bytes
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Canonical UTF-8 FDS snapshot bytes; no JSON re-rendering.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  format_version:
+                    type: integer
+                    const: 1
+                  competition:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        format: uuid
+                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                      name:
+                        type: string
+                        minLength: 1
+                        maxLength: 150
+                      description:
+                        type: string
+                        minLength: 0
+                        maxLength: 2000
+                      season_start_year:
+                        type: integer
+                        minimum: 1988
+                        maximum: 9998
+                    required:
+                    - uuid
+                    - name
+                    - description
+                    - season_start_year
+                    additionalProperties: false
+                  teams:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        uuid:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        name:
+                          type: string
+                          minLength: 1
+                          maxLength: 255
+                          description: Trimmed nonempty name, at most 255 UTF-8 bytes.
+                      required:
+                      - uuid
+                      - name
+                      additionalProperties: false
+                    minItems: 2
+                    maxItems: 20
+                  rounds:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        league_ordinal:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        serie_a_matchday:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        fixtures:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              home_uuid:
+                                type: string
+                                format: uuid
+                                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                              away_uuid:
+                                type: string
+                                format: uuid
+                                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                            required:
+                            - home_uuid
+                            - away_uuid
+                            additionalProperties: false
+                          minItems: 1
+                          maxItems: 10
+                      required:
+                      - league_ordinal
+                      - serie_a_matchday
+                      - fixtures
+                      additionalProperties: false
+                    minItems: 1
+                    maxItems: 38
+                  scores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        team_uuid:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        serie_a_matchday:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        points_tenths:
+                          type: integer
+                          minimum: 0
+                          maximum: 4294967295
+                        status:
+                          type: string
+                          enum:
+                          - FINAL
+                          - PENDING
+                      required:
+                      - team_uuid
+                      - serie_a_matchday
+                      - points_tenths
+                      - status
+                      additionalProperties: false
+                    minItems: 2
+                    maxItems: 760
+                  rules:
+                    type: object
+                    properties:
+                      format_version:
+                        type: integer
+                        const: 1
+                      preset:
+                        type: string
+                        enum:
+                        - ''
+                        - crd-default-v3.1.4
+                      configuration:
+                        type: object
+                        properties:
+                          goal_thresholds_tenths:
+                            type: array
+                            items:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            minItems: 8
+                            maxItems: 8
+                          post_eighth_step_tenths:
+                            type: integer
+                            minimum: 1
+                            maximum: 4294967295
+                          limit_victory_enabled:
+                            type: boolean
+                          limit_victory_max_gap_tenths:
+                            type: integer
+                            minimum: 0
+                            maximum: 4294967295
+                          limit_victory_include_subthreshold:
+                            type: boolean
+                          limit_draw_enabled:
+                            type: boolean
+                          limit_draw_min_gap_tenths:
+                            type: integer
+                            minimum: 0
+                            maximum: 4294967295
+                          limit_draw_include_subthreshold:
+                            type: boolean
+                          home_advantage_enabled:
+                            type: boolean
+                          home_advantage_tenths:
+                            type: integer
+                            minimum: 0
+                            maximum: 4294967295
+                          home_advantage_exclude_final_cycle:
+                            type: boolean
+                        required:
+                        - goal_thresholds_tenths
+                        - post_eighth_step_tenths
+                        - limit_victory_enabled
+                        - limit_victory_max_gap_tenths
+                        - limit_victory_include_subthreshold
+                        - limit_draw_enabled
+                        - limit_draw_min_gap_tenths
+                        - limit_draw_include_subthreshold
+                        - home_advantage_enabled
+                        - home_advantage_tenths
+                        - home_advantage_exclude_final_cycle
+                        additionalProperties: false
+                    required:
+                    - format_version
+                    - preset
+                    - configuration
+                    additionalProperties: false
+                  score_basis:
+                    type: string
+                    const: team_intrinsic_confirmed
+                  sporting_policy:
+                    anyOf:
+                    - type: object
+                      properties:
+                        format_version:
+                          type: integer
+                          const: 1
+                        origin:
+                          type: string
+                          enum:
+                          - declared
+                          - native_reference
+                        championship_points:
+                          type: object
+                          properties:
+                            win:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            draw:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            loss:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                          required:
+                          - win
+                          - draw
+                          - loss
+                          additionalProperties: false
+                        ranking_criteria:
+                          type: array
+                          items:
+                            type: string
+                            enum:
+                            - championship_points
+                            - fantasy_total
+                            - goal_difference
+                            - goals_for
+                            - goals_against
+                            - head_to_head
+                          minItems: 1
+                          maxItems: 6
+                          uniqueItems: true
+                      required:
+                      - format_version
+                      - origin
+                      - championship_points
+                      - ranking_criteria
+                      additionalProperties: false
+                    - type: 'null'
+                  native_reference:
+                    type: object
+                    properties:
+                      engine:
+                        type: string
+                        const: CRD
+                      release:
+                        type: string
+                        const: 3.1.4
+                      wire_version:
+                        type: string
+                        const: '1.0'
+                      policy_compatibility:
+                        type: string
+                        enum:
+                        - reference_compatible
+                        - unsupported_policy
+                        - unknown_policy
+                    required:
+                    - engine
+                    - release
+                    - wire_version
+                    - policy_compatibility
+                    additionalProperties: false
+                  provenance:
+                    type: object
+                    properties:
+                      format_version:
+                        type: integer
+                        const: 1
+                      imports:
+                        type: array
+                        items:
+                          type: object
+                        minItems: 0
+                        maxItems: 0
+                    required:
+                    - format_version
+                    - imports
+                    additionalProperties: false
+                required:
+                - format_version
+                - competition
+                - teams
+                - rounds
+                - scores
+                - rules
+                - score_basis
+                - sporting_policy
+                - native_reference
+                - provenance
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+            Content-Disposition:
+              schema:
+                type: string
+            X-Content-SHA256:
+              schema:
+                type: string
+                pattern: ^[0-9a-f]{64}$
+              description: SHA-256 of exact canonical response bytes.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: revision_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+  /api/v1/competitions/{competition_id}/rules/:
+    get:
+      operationId: competitionRulesRead
+      summary: Read effective match rules
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  rules:
+                    anyOf:
+                    - type: object
+                      properties:
+                        format_version:
+                          type: integer
+                          const: 1
+                        preset:
+                          type: string
+                          enum:
+                          - ''
+                          - crd-default-v3.1.4
+                        configuration:
+                          type: object
+                          properties:
+                            goal_thresholds_tenths:
+                              type: array
+                              items:
+                                type: integer
+                                minimum: 0
+                                maximum: 4294967295
+                              minItems: 8
+                              maxItems: 8
+                            post_eighth_step_tenths:
+                              type: integer
+                              minimum: 1
+                              maximum: 4294967295
+                            limit_victory_enabled:
+                              type: boolean
+                            limit_victory_max_gap_tenths:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            limit_victory_include_subthreshold:
+                              type: boolean
+                            limit_draw_enabled:
+                              type: boolean
+                            limit_draw_min_gap_tenths:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            limit_draw_include_subthreshold:
+                              type: boolean
+                            home_advantage_enabled:
+                              type: boolean
+                            home_advantage_tenths:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            home_advantage_exclude_final_cycle:
+                              type: boolean
+                          required:
+                          - goal_thresholds_tenths
+                          - post_eighth_step_tenths
+                          - limit_victory_enabled
+                          - limit_victory_max_gap_tenths
+                          - limit_victory_include_subthreshold
+                          - limit_draw_enabled
+                          - limit_draw_min_gap_tenths
+                          - limit_draw_include_subthreshold
+                          - home_advantage_enabled
+                          - home_advantage_tenths
+                          - home_advantage_exclude_final_cycle
+                          additionalProperties: false
+                      required:
+                      - format_version
+                      - preset
+                      - configuration
+                      additionalProperties: false
+                    - type: 'null'
+                required:
+                - source_version
+                - rules
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    put:
+      operationId: competitionRulesSet
+      summary: Configure explicit match rules or select a preset
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  rules:
+                    anyOf:
+                    - type: object
+                      properties:
+                        format_version:
+                          type: integer
+                          const: 1
+                        preset:
+                          type: string
+                          enum:
+                          - ''
+                          - crd-default-v3.1.4
+                        configuration:
+                          type: object
+                          properties:
+                            goal_thresholds_tenths:
+                              type: array
+                              items:
+                                type: integer
+                                minimum: 0
+                                maximum: 4294967295
+                              minItems: 8
+                              maxItems: 8
+                            post_eighth_step_tenths:
+                              type: integer
+                              minimum: 1
+                              maximum: 4294967295
+                            limit_victory_enabled:
+                              type: boolean
+                            limit_victory_max_gap_tenths:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            limit_victory_include_subthreshold:
+                              type: boolean
+                            limit_draw_enabled:
+                              type: boolean
+                            limit_draw_min_gap_tenths:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            limit_draw_include_subthreshold:
+                              type: boolean
+                            home_advantage_enabled:
+                              type: boolean
+                            home_advantage_tenths:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            home_advantage_exclude_final_cycle:
+                              type: boolean
+                          required:
+                          - goal_thresholds_tenths
+                          - post_eighth_step_tenths
+                          - limit_victory_enabled
+                          - limit_victory_max_gap_tenths
+                          - limit_victory_include_subthreshold
+                          - limit_draw_enabled
+                          - limit_draw_min_gap_tenths
+                          - limit_draw_include_subthreshold
+                          - home_advantage_enabled
+                          - home_advantage_tenths
+                          - home_advantage_exclude_final_cycle
+                          additionalProperties: false
+                      required:
+                      - format_version
+                      - preset
+                      - configuration
+                      additionalProperties: false
+                    - type: 'null'
+                required:
+                - source_version
+                - rules
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - type: object
+                properties:
+                  mode:
+                    type: string
+                    const: custom
+                  configuration:
+                    type: object
+                    properties:
+                      goal_thresholds_tenths:
+                        type: array
+                        items:
+                          type: integer
+                          minimum: 0
+                          maximum: 4294967295
+                        minItems: 8
+                        maxItems: 8
+                      post_eighth_step_tenths:
+                        type: integer
+                        minimum: 1
+                        maximum: 4294967295
+                      limit_victory_enabled:
+                        type: boolean
+                      limit_victory_max_gap_tenths:
+                        type: integer
+                        minimum: 0
+                        maximum: 4294967295
+                      limit_victory_include_subthreshold:
+                        type: boolean
+                      limit_draw_enabled:
+                        type: boolean
+                      limit_draw_min_gap_tenths:
+                        type: integer
+                        minimum: 0
+                        maximum: 4294967295
+                      limit_draw_include_subthreshold:
+                        type: boolean
+                      home_advantage_enabled:
+                        type: boolean
+                      home_advantage_tenths:
+                        type: integer
+                        minimum: 0
+                        maximum: 4294967295
+                      home_advantage_exclude_final_cycle:
+                        type: boolean
+                    required:
+                    - goal_thresholds_tenths
+                    - post_eighth_step_tenths
+                    - limit_victory_enabled
+                    - limit_victory_max_gap_tenths
+                    - limit_victory_include_subthreshold
+                    - limit_draw_enabled
+                    - limit_draw_min_gap_tenths
+                    - limit_draw_include_subthreshold
+                    - home_advantage_enabled
+                    - home_advantage_tenths
+                    - home_advantage_exclude_final_cycle
+                    additionalProperties: false
+                required:
+                - mode
+                - configuration
+                additionalProperties: false
+              - type: object
+                properties:
+                  mode:
+                    type: string
+                    const: preset
+                  preset:
+                    type: string
+                    const: crd-default-v3.1.4
+                required:
+                - mode
+                - preset
+                additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/score-basis/:
+    put:
+      operationId: competitionScoreBasis
+      summary: Confirm or revoke score basis
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 150
+                  description:
+                    type: string
+                    minLength: 0
+                    maxLength: 2000
+                  season_start_year:
+                    type: integer
+                    minimum: 1988
+                    maximum: 9998
+                  season_label:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - draft
+                    - active
+                    - completed
+                    - archived
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  score_basis_confirmed:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  archived_at:
+                    anyOf:
+                    - type: string
+                      format: date-time
+                    - type: 'null'
+                required:
+                - id
+                - name
+                - description
+                - season_start_year
+                - season_label
+                - status
+                - source_version
+                - score_basis_confirmed
+                - created_at
+                - updated_at
+                - archived_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                confirmed:
+                  type: boolean
+              required:
+              - confirmed
+              additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/scores/:
+    get:
+      operationId: competitionScoresRead
+      summary: Read the historical score matrix
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  scores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        team_id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        serie_a_matchday:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        points_tenths:
+                          type: integer
+                          minimum: 0
+                          maximum: 4294967295
+                        status:
+                          type: string
+                          enum:
+                          - FINAL
+                          - PENDING
+                      required:
+                      - team_id
+                      - serie_a_matchday
+                      - points_tenths
+                      - status
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 760
+                required:
+                - source_version
+                - scores
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    patch:
+      operationId: competitionScoresUpdate
+      summary: Update a score batch
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  scores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        team_id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        serie_a_matchday:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        points_tenths:
+                          type: integer
+                          minimum: 0
+                          maximum: 4294967295
+                        status:
+                          type: string
+                          enum:
+                          - FINAL
+                          - PENDING
+                      required:
+                      - team_id
+                      - serie_a_matchday
+                      - points_tenths
+                      - status
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 760
+                required:
+                - source_version
+                - scores
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scores:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      team_id:
+                        type: string
+                        format: uuid
+                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                      serie_a_matchday:
+                        type: integer
+                        minimum: 1
+                        maximum: 38
+                      points_tenths:
+                        type: integer
+                        minimum: 0
+                        maximum: 4294967295
+                      status:
+                        type: string
+                        enum:
+                        - FINAL
+                        - PENDING
+                    required:
+                    - team_id
+                    - serie_a_matchday
+                    - points_tenths
+                    - status
+                    additionalProperties: false
+                  minItems: 1
+                  maxItems: 760
+              required:
+              - scores
+              additionalProperties: false
+        description: 'Maximum JSON body: 256 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/scores/corrections/:
+    get:
+      operationId: competitionScoreCorrectionsList
+      summary: List historical score corrections
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  next:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  previous:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        actor_id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        team_id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        serie_a_matchday:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        old_points_tenths:
+                          type: integer
+                          minimum: 0
+                          maximum: 4294967295
+                        new_points_tenths:
+                          type: integer
+                          minimum: 0
+                          maximum: 4294967295
+                        new_status:
+                          type: string
+                          enum:
+                          - FINAL
+                          - PENDING
+                        reason:
+                          type: string
+                          minLength: 1
+                          maxLength: 500
+                        source_version:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        occurred_at:
+                          type: string
+                          format: date-time
+                      required:
+                      - id
+                      - actor_id
+                      - team_id
+                      - serie_a_matchday
+                      - old_points_tenths
+                      - new_points_tenths
+                      - new_status
+                      - reason
+                      - source_version
+                      - occurred_at
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 100
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                required:
+                - count
+                - next
+                - previous
+                - results
+                - source_version
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+    post:
+      operationId: competitionScoreCorrect
+      summary: Explicitly correct historical observations
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  scores:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        team_id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        serie_a_matchday:
+                          type: integer
+                          minimum: 1
+                          maximum: 38
+                        points_tenths:
+                          type: integer
+                          minimum: 0
+                          maximum: 4294967295
+                        status:
+                          type: string
+                          enum:
+                          - FINAL
+                          - PENDING
+                      required:
+                      - team_id
+                      - serie_a_matchday
+                      - points_tenths
+                      - status
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 760
+                required:
+                - source_version
+                - scores
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scores:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      team_id:
+                        type: string
+                        format: uuid
+                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                      serie_a_matchday:
+                        type: integer
+                        minimum: 1
+                        maximum: 38
+                      points_tenths:
+                        type: integer
+                        minimum: 0
+                        maximum: 4294967295
+                      status:
+                        type: string
+                        enum:
+                        - FINAL
+                        - PENDING
+                    required:
+                    - team_id
+                    - serie_a_matchday
+                    - points_tenths
+                    - status
+                    additionalProperties: false
+                  minItems: 1
+                  maxItems: 760
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+              required:
+              - scores
+              - reason
+              additionalProperties: false
+        description: 'Maximum JSON body: 256 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/sporting-policy/:
+    get:
+      operationId: competitionPolicyRead
+      summary: Read sporting policy and reference compatibility
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  policy:
+                    anyOf:
+                    - type: object
+                      properties:
+                        format_version:
+                          type: integer
+                          const: 1
+                        origin:
+                          type: string
+                          enum:
+                          - declared
+                          - native_reference
+                        configuration:
+                          type: object
+                          properties:
+                            win_points:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            draw_points:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            loss_points:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            ranking_criteria:
+                              type: array
+                              items:
+                                type: string
+                                enum:
+                                - championship_points
+                                - fantasy_total
+                                - goal_difference
+                                - goals_for
+                                - goals_against
+                                - head_to_head
+                              minItems: 1
+                              maxItems: 6
+                              uniqueItems: true
+                          required:
+                          - win_points
+                          - draw_points
+                          - loss_points
+                          - ranking_criteria
+                          additionalProperties: false
+                      required:
+                      - format_version
+                      - origin
+                      - configuration
+                      additionalProperties: false
+                    - type: 'null'
+                  native_compatibility:
+                    type: string
+                    enum:
+                    - reference_compatible
+                    - unsupported_policy
+                    - unknown_policy
+                required:
+                - source_version
+                - policy
+                - native_compatibility
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    put:
+      operationId: competitionPolicySet
+      summary: Configure declared or native-reference sporting policy
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  policy:
+                    anyOf:
+                    - type: object
+                      properties:
+                        format_version:
+                          type: integer
+                          const: 1
+                        origin:
+                          type: string
+                          enum:
+                          - declared
+                          - native_reference
+                        configuration:
+                          type: object
+                          properties:
+                            win_points:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            draw_points:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            loss_points:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            ranking_criteria:
+                              type: array
+                              items:
+                                type: string
+                                enum:
+                                - championship_points
+                                - fantasy_total
+                                - goal_difference
+                                - goals_for
+                                - goals_against
+                                - head_to_head
+                              minItems: 1
+                              maxItems: 6
+                              uniqueItems: true
+                          required:
+                          - win_points
+                          - draw_points
+                          - loss_points
+                          - ranking_criteria
+                          additionalProperties: false
+                      required:
+                      - format_version
+                      - origin
+                      - configuration
+                      additionalProperties: false
+                    - type: 'null'
+                  native_compatibility:
+                    type: string
+                    enum:
+                    - reference_compatible
+                    - unsupported_policy
+                    - unknown_policy
+                required:
+                - source_version
+                - policy
+                - native_compatibility
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - type: object
+                properties:
+                  mode:
+                    type: string
+                    const: custom
+                  configuration:
+                    type: object
+                    properties:
+                      win_points:
+                        type: integer
+                        minimum: 0
+                        maximum: 4294967295
+                      draw_points:
+                        type: integer
+                        minimum: 0
+                        maximum: 4294967295
+                      loss_points:
+                        type: integer
+                        minimum: 0
+                        maximum: 4294967295
+                      ranking_criteria:
+                        type: array
+                        items:
+                          type: string
+                          enum:
+                          - championship_points
+                          - fantasy_total
+                          - goal_difference
+                          - goals_for
+                          - goals_against
+                          - head_to_head
+                        minItems: 1
+                        maxItems: 6
+                        uniqueItems: true
+                    required:
+                    - win_points
+                    - draw_points
+                    - loss_points
+                    - ranking_criteria
+                    additionalProperties: false
+                required:
+                - mode
+                - configuration
+                additionalProperties: false
+              - type: object
+                properties:
+                  mode:
+                    type: string
+                    const: native_reference
+                required:
+                - mode
+                additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+    delete:
+      operationId: competitionPolicyClear
+      summary: Restore unknown sporting policy
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '204':
+          description: Successful response
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/teams/:
+    get:
+      operationId: competitionTeamsList
+      summary: List competition teams
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  next:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  previous:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        name:
+                          type: string
+                          minLength: 1
+                          maxLength: 255
+                          description: Trimmed nonempty name, at most 255 UTF-8 bytes.
+                        created_at:
+                          type: string
+                          format: date-time
+                        updated_at:
+                          type: string
+                          format: date-time
+                      required:
+                      - id
+                      - name
+                      - created_at
+                      - updated_at
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 100
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                required:
+                - count
+                - next
+                - previous
+                - results
+                - source_version
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+    post:
+      operationId: competitionTeamCreate
+      summary: Register a team
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '201':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 255
+                    description: Trimmed nonempty name, at most 255 UTF-8 bytes.
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                required:
+                - id
+                - name
+                - created_at
+                - updated_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: Trimmed nonempty name, at most 255 UTF-8 bytes.
+              required:
+              - name
+              additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/teams/{team_id}/:
+    get:
+      operationId: competitionTeamRead
+      summary: Read a team
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 255
+                    description: Trimmed nonempty name, at most 255 UTF-8 bytes.
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                required:
+                - id
+                - name
+                - created_at
+                - updated_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: team_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+    patch:
+      operationId: competitionTeamRename
+      summary: Rename a team
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  name:
+                    type: string
+                    minLength: 1
+                    maxLength: 255
+                    description: Trimmed nonempty name, at most 255 UTF-8 bytes.
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                required:
+                - id
+                - name
+                - created_at
+                - updated_at
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: Trimmed nonempty name, at most 255 UTF-8 bytes.
+              required:
+              - name
+              additionalProperties: false
+        description: 'Maximum JSON body: 16 KiB.'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: team_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+    delete:
+      operationId: competitionTeamDelete
+      summary: Remove an eligible team
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '204':
+          description: Successful response
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: team_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/validation/:
+    get:
+      operationId: competitionValidate
+      summary: Read source validation report
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  issues:
+                    type: array
+                    items:
+                      type: string
+                      enum:
+                      - invalid_calendar
+                      - invalid_score_matrix
+                      - invalid_rules
+                      - unconfirmed_score_basis
+                      - score_capacity
+                    minItems: 0
+                    maxItems: 5
+                  team_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 20
+                  round_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 38
+                  expected_scores:
+                    type: integer
+                    minimum: 0
+                    maximum: 760
+                  score_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 760
+                  final_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 760
+                  pending_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 760
+                  finalized_prefix_rounds:
+                    type: integer
+                    minimum: 0
+                    maximum: 38
+                  valid:
+                    type: boolean
+                  all_final:
+                    type: boolean
+                required:
+                - source_version
+                - issues
+                - team_count
+                - round_count
+                - expected_scores
+                - score_count
+                - final_count
+                - pending_count
+                - finalized_prefix_rounds
+                - valid
+                - all_final
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
   /api/v1/health/live/:
     get:
       operationId: healthLive

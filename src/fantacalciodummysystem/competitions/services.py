@@ -6,6 +6,8 @@ Writes lock the actor first, then the competition, in a transaction. Child
 aggregate operations must follow the same lock order in later milestones.
 """
 
+from collections.abc import Generator
+from contextlib import contextmanager
 from uuid import UUID
 
 from django.db import transaction
@@ -26,6 +28,7 @@ from .models import (
     CompetitionRevision,
     Round,
     Score,
+    ScoreCorrection,
 )
 from .validators import (
     MAX_REASON_LENGTH,
@@ -77,6 +80,42 @@ def _lock_owned_competition(*, actor_id: UUID, competition_id: UUID) -> Competit
     except Competition.DoesNotExist as exc:
         raise CompetitionNotFound("Competition not found") from exc
     return competition
+
+
+@contextmanager
+def locked_source(*, actor_id: UUID, competition_id: UUID) -> Generator[Competition]:
+    """Hold the aggregate lock while constructing a consistent read or response.
+
+    Callers may invoke the existing domain operations within this transaction;
+    their nested atomic blocks retain the account-first lock order. Never use
+    this as permission to mutate a model outside its domain service.
+    """
+    with transaction.atomic():
+        yield _lock_owned_competition(actor_id=actor_id, competition_id=competition_id)
+
+
+def list_lifecycle_events(
+    *, actor_id: UUID, competition_id: UUID
+) -> QuerySet[CompetitionLifecycleEvent]:
+    get_competition(actor_id=actor_id, competition_id=competition_id)
+    return CompetitionLifecycleEvent.objects.filter(
+        competition_id=competition_id,
+        competition__owner_id=actor_id,
+        competition__owner__is_active=True,
+        competition__owner__email_verified_at__isnull=False,
+    ).order_by("-source_version")
+
+
+def list_score_corrections(
+    *, actor_id: UUID, competition_id: UUID
+) -> QuerySet[ScoreCorrection]:
+    get_competition(actor_id=actor_id, competition_id=competition_id)
+    return ScoreCorrection.objects.filter(
+        competition_id=competition_id,
+        competition__owner_id=actor_id,
+        competition__owner__is_active=True,
+        competition__owner__email_verified_at__isnull=False,
+    ).order_by("-source_version", "serie_a_matchday", "team_id")
 
 
 def _locked_competition(

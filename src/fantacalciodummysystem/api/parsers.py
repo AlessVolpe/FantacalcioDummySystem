@@ -9,6 +9,7 @@ from rest_framework.exceptions import APIException, ParseError
 from rest_framework.parsers import BaseParser
 
 MAX_BODY = 16 * 1024
+MAX_AGGREGATE_BODY = 256 * 1024
 
 
 class BodyTooLarge(APIException):
@@ -39,6 +40,7 @@ def finite_float(value: str) -> float:
 
 class StrictJSONParser(BaseParser):
     media_type = "application/json"
+    max_body: int = MAX_BODY
 
     @override
     def parse(
@@ -47,8 +49,8 @@ class StrictJSONParser(BaseParser):
         media_type: str | None = None,
         parser_context: Mapping[str, Any] | None = None,
     ) -> Any:
-        raw = stream.read(MAX_BODY + 1)
-        if len(raw) > MAX_BODY:
+        raw = stream.read(self.max_body + 1)
+        if len(raw) > self.max_body:
             raise BodyTooLarge()
         try:
             return json.loads(
@@ -59,3 +61,9 @@ class StrictJSONParser(BaseParser):
             )
         except (ValueError, RecursionError) as exc:
             raise ParseError("Invalid JSON.") from exc
+
+
+class AggregateJSONParser(StrictJSONParser):
+    """Use only for bounded calendar and score batch operations."""
+
+    max_body = MAX_AGGREGATE_BODY
