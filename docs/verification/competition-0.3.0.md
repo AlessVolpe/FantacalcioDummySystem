@@ -62,6 +62,17 @@ Forward upgrade must preserve PR 1 competition and lifecycle records, not only
 account records. Verify raw PostgreSQL constraints/triggers with integration
 tests as migration state drift checks cannot attest to their runtime behavior.
 
+## PR 3 verification additions
+
+Verify exact decimal conversion, UInt32 cell and per-team totals, pending/final
+zero distinction and conservative home bonus capacity. Verify default and custom
+rules including disabled values, malformed thresholds, cross-competition score
+FKs, score uniqueness, pending initialization on assignment and forward upgrade.
+Test final correction history and rollback, stale versions, ownership, archived
+and completed restrictions, pending-only calendar reconciliation, final score
+remapping protection, activation/completion/reopening and finalized-prefix
+reports. Keep both strict type checkers mandatory. Do not execute CRD yet.
+
 ## Property and integration strategy
 
 Use the existing deterministic `fds-ci` and exploratory `fds-explore` profiles.
@@ -91,7 +102,7 @@ league URL, credentials or names should appear in committed fixtures.
 
 ## Release evidence
 
-Run the same locked Ruff, strict mypy, Django checks, OpenAPI drift, database-free
+Run the same locked Ruff, strict mypy and Pyrefly, Django checks, OpenAPI drift, database-free
 and PostgreSQL integration suites as in the backend acceptance record. Preserve
 all seven required checks and the combined coverage reports on Linux and Windows.
 Record actual test counts, statement and branch-destination counts, missing

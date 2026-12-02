@@ -15,9 +15,8 @@ from fantacalciodummysystem.accounts.models import User
 from fantacalciodummysystem.competitions.models import (
     Competition,
     CompetitionLifecycleEvent,
+    Score,
 )
-from fantacalciodummysystem.competitions.services import create_competition
-from fantacalciodummysystem.competitions.validators import CompetitionMetadata
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
@@ -63,19 +62,69 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
         assert executor.migration_plan(targets)
         pr1_targets = [*backend_targets, ("competitions", "0001_initial")]
         executor.migrate(pr1_targets)
-        competition = create_competition(
-            actor_id=identity, metadata=CompetitionMetadata("Existing league", 2026)
+        pr1_apps = executor.loader.project_state(pr1_targets).apps
+        competition_id = uuid4()
+        pr1_apps.get_model("competitions", "Competition").objects.create(
+            id=competition_id,
+            owner_id=identity,
+            name="Existing league",
+            season_start_year=2026,
         )
-        event_id = CompetitionLifecycleEvent.objects.get(competition=competition).pk
+        event_id = (
+            pr1_apps.get_model("competitions", "CompetitionLifecycleEvent")
+            .objects.create(
+                competition_id=competition_id,
+                actor_id=identity,
+                to_status="draft",
+                source_version=1,
+            )
+            .pk
+        )
         assert "competitions_team" not in connection.introspection.table_names()
         with connection.cursor() as cursor:
             cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
         executor = MigrationExecutor(connection)
         assert executor.migration_plan(targets)
+        pr2_targets = [*backend_targets, ("competitions", "0002_team_round_fixture")]
+        executor.migrate(pr2_targets)
+        pr2_apps = executor.loader.project_state(pr2_targets).apps
+        historical_team = pr2_apps.get_model("competitions", "Team")
+        team_a, team_b = uuid4(), uuid4()
+        for team_id in (team_a, team_b):
+            historical_team.objects.create(
+                id=team_id, competition_id=competition_id, name="Team"
+            )
+        round_id = (
+            pr2_apps.get_model("competitions", "Round")
+            .objects.create(
+                competition_id=competition_id,
+                league_ordinal=1,
+                serie_a_matchday=4,
+            )
+            .pk
+        )
+        pr2_apps.get_model("competitions", "Fixture").objects.create(
+            competition_id=competition_id,
+            round_id=round_id,
+            home_team_id=team_a,
+            away_team_id=team_b,
+        )
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        executor = MigrationExecutor(connection)
         executor.migrate(targets)
-        preserved = Competition.objects.get(pk=competition.id)
+        preserved = Competition.objects.get(pk=competition_id)
+        assert not preserved.score_basis_confirmed
+        assert set(
+            Score.objects.filter(competition=preserved).values_list(
+                "team_id", "points_tenths", "status"
+            )
+        ) == {
+            (team_a, 0, "PENDING"),
+            (team_b, 0, "PENDING"),
+        }
         assert preserved.owner_id == identity
-        assert preserved.name == competition.name
+        assert preserved.name == "Existing league"
         assert preserved.source_version == 1
         assert (
             CompetitionLifecycleEvent.objects.get(competition=preserved).pk == event_id
@@ -101,6 +150,9 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
             "competitions_round",
             "competitions_fixture",
             "competitions_fixtureparticipation",
+            "competitions_competitionrules",
+            "competitions_score",
+            "competitions_scorecorrection",
         } <= set(tables)
         executor = MigrationExecutor(connection)
         assert executor.migration_plan(targets) == []

@@ -10,12 +10,16 @@ from uuid import UUID
 from django.db import transaction
 
 from .calendar_validation import FixtureInput, RoundInput, validate_calendar
-from .models import Competition, Fixture, Round, Team
+from .exceptions import CompetitionConflict
+from .models import Competition, Fixture, Round, Score, Team
+from .scores import _initialize_pending
+from .scoring_validation import ScoreStatus
 from .services import (
     _advance_source,
     _lock_owned_competition,
     _locked_competition,
     _require_draft,
+    _require_editable,
 )
 
 
@@ -158,7 +162,7 @@ def replace_original_calendar(
         competition_id=competition_id,
         expected_source_version=expected_source_version,
     )
-    _require_draft(competition)
+    _require_editable(competition)
     canonical = validate_calendar(
         team_ids=list(
             Team.objects.filter(competition=competition).values_list("id", flat=True)
@@ -169,11 +173,16 @@ def replace_original_calendar(
     previous = _load_calendar(competition)
     if canonical == _as_inputs(previous):
         return previous
-    # PR 3 must reconcile/protect independent score observations before exposing
-    # round removal, remapping or clearing on a competition containing scores.
+    desired = {item.league_ordinal: item.serie_a_matchday for item in canonical}
+    for ordinal, matchday in Score.objects.filter(
+        competition=competition, status=ScoreStatus.FINAL
+    ).values_list("round__league_ordinal", "round__serie_a_matchday"):
+        if desired.get(ordinal) != matchday:
+            raise CompetitionConflict("Cannot remove or remap a finalized observation")
     records = _reconcile_rounds(competition, canonical)
     for item in canonical:
         _reconcile_fixtures(competition, records[item.league_ordinal], item.fixtures)
+    _initialize_pending(competition)
     _advance_source(competition)
     return _load_calendar(competition)
 
@@ -190,6 +199,10 @@ def clear_original_calendar(
     _require_draft(competition)
     rounds = Round.objects.filter(competition=competition)
     if rounds.exists():
+        if Score.objects.filter(
+            competition=competition, status=ScoreStatus.FINAL
+        ).exists():
+            raise CompetitionConflict("Cannot clear a calendar with finalized scores")
         rounds.delete()
         _advance_source(competition)
     return CalendarSnapshot(competition.source_version, ())

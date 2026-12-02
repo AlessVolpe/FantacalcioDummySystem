@@ -4,6 +4,7 @@ import uuid
 from typing import TYPE_CHECKING, override
 
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.core.validators import (
     MaxLengthValidator,
     MaxValueValidator,
@@ -15,6 +16,12 @@ from django.db.models.lookups import LessThanOrEqual
 from django.utils import timezone
 
 from .calendar_validation import MAX_MATCHDAYS, MAX_TEAM_NAME_BYTES
+from .scoring_validation import (
+    CRD_DEFAULT_PRESET,
+    MAX_U32,
+    RULE_FORMAT_VERSION,
+    ScoreStatus,
+)
 from .validators import (
     MAX_DESCRIPTION_LENGTH,
     MAX_NAME_LENGTH,
@@ -47,6 +54,7 @@ class Competition(models.Model):
     status = models.CharField(
         max_length=9, choices=CompetitionStatus.choices, default=CompetitionStatus.DRAFT
     )
+    score_basis_confirmed = models.BooleanField(default=False)
     source_version = models.PositiveBigIntegerField(default=1, editable=False)
     created_at = models.DateTimeField(default=timezone.now, editable=False)
     updated_at = models.DateTimeField(default=timezone.now, editable=False)
@@ -288,5 +296,142 @@ class FixtureParticipation(models.Model):
             models.CheckConstraint(
                 condition=models.Q(role__in=["home", "away"]),
                 name="fixture_participation_role_valid",
+            ),
+        ]
+
+
+class Score(models.Model):
+    if TYPE_CHECKING:
+        team_id: uuid.UUID
+        round_id: int
+        competition_id: uuid.UUID
+
+    competition = models.ForeignKey(
+        Competition, on_delete=models.CASCADE, related_name="scores"
+    )
+    round = models.ForeignKey(Round, on_delete=models.CASCADE, related_name="scores")
+    team = models.ForeignKey(Team, on_delete=models.RESTRICT, related_name="scores")
+    points_tenths = models.PositiveBigIntegerField(default=0)
+    status = models.CharField(
+        max_length=7, choices=ScoreStatus.choices, default=ScoreStatus.PENDING
+    )
+    updated_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        ordering = ["round_id", "team_id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["round", "team"], name="score_round_team_unique"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(points_tenths__lte=MAX_U32), name="score_points_u32"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status="FINAL")
+                | models.Q(status="PENDING", points_tenths=0),
+                name="score_status_valid",
+            ),
+        ]
+
+
+class CompetitionRules(models.Model):
+    competition = models.OneToOneField(
+        Competition, on_delete=models.CASCADE, related_name="rules"
+    )
+    format_version = models.PositiveSmallIntegerField(
+        default=RULE_FORMAT_VERSION, editable=False
+    )
+    preset = models.CharField(max_length=32, blank=True)
+    goal_thresholds_tenths = ArrayField(models.PositiveBigIntegerField(), size=8)
+    post_eighth_step_tenths = models.PositiveBigIntegerField()
+    limit_victory_enabled = models.BooleanField()
+    limit_victory_max_gap_tenths = models.PositiveBigIntegerField()
+    limit_victory_include_subthreshold = models.BooleanField()
+    limit_draw_enabled = models.BooleanField()
+    limit_draw_min_gap_tenths = models.PositiveBigIntegerField()
+    limit_draw_include_subthreshold = models.BooleanField()
+    home_advantage_enabled = models.BooleanField()
+    home_advantage_tenths = models.PositiveBigIntegerField()
+    home_advantage_exclude_final_cycle = models.BooleanField()
+    updated_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(format_version=1), name="rules_format_v1"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(preset__in=["", CRD_DEFAULT_PRESET]),
+                name="rules_preset_valid",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    post_eighth_step_tenths__gte=1,
+                    post_eighth_step_tenths__lte=MAX_U32,
+                    limit_victory_max_gap_tenths__lte=MAX_U32,
+                    limit_draw_min_gap_tenths__lte=MAX_U32,
+                    home_advantage_tenths__lte=MAX_U32,
+                ),
+                name="rules_numeric_range",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(home_advantage_enabled=False)
+                | models.Q(home_advantage_tenths__gt=0),
+                name="rules_enabled_bonus_positive",
+            ),
+        ]
+
+
+class ScoreCorrection(models.Model):
+    """Append-only service history of changes to previously FINAL observations."""
+
+    if TYPE_CHECKING:
+        actor_id: uuid.UUID
+
+    competition = models.ForeignKey(
+        Competition, on_delete=models.CASCADE, related_name="score_corrections"
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="score_corrections",
+    )
+    # Deliberately retain historical identifiers even after a reset and remap.
+    team_id = models.UUIDField(editable=False)
+    serie_a_matchday = models.PositiveSmallIntegerField(editable=False)
+    old_points_tenths = models.PositiveBigIntegerField(editable=False)
+    new_points_tenths = models.PositiveBigIntegerField(editable=False)
+    new_status = models.CharField(
+        max_length=7, choices=ScoreStatus.choices, editable=False
+    )
+    reason = models.CharField(max_length=MAX_REASON_LENGTH)
+    source_version = models.PositiveBigIntegerField(editable=False)
+    occurred_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        ordering = ["source_version", "serie_a_matchday", "team_id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["competition", "source_version", "team_id", "serie_a_matchday"],
+                name="score_correction_cell_version_unique",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    serie_a_matchday__gte=1,
+                    serie_a_matchday__lte=MAX_MATCHDAYS,
+                    old_points_tenths__lte=MAX_U32,
+                    new_points_tenths__lte=MAX_U32,
+                    source_version__gte=2,
+                )
+                & ~models.Q(reason=""),
+                name="score_correction_range",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(new_status="FINAL")
+                    & ~models.Q(old_points_tenths=models.F("new_points_tenths"))
+                )
+                | models.Q(new_status="PENDING", new_points_tenths=0),
+                name="score_correction_change_valid",
             ),
         ]
