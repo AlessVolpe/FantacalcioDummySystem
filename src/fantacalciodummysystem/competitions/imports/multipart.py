@@ -28,6 +28,10 @@ def parse_multipart(content_type: str, raw: bytes) -> tuple[bytes, bytes]:
         raise ImportParseError("Invalid multipart request")
     message = Message(policy=policy.default)
     message["Content-Type"] = content_type
+    if message.defects or any(
+        item.defects for item in message.values() if hasattr(item, "defects")
+    ):
+        raise ImportParseError("Invalid multipart Content-Type")
     if message.get_content_type() != "multipart/form-data":
         raise ImportParseError("Expected multipart form-data")
     boundary = message.get_boundary()

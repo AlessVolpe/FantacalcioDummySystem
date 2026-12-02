@@ -39,6 +39,7 @@ from fantacalciodummysystem.competitions.snapshot_serialization import (
     snapshot_digest,
 )
 from fantacalciodummysystem.competitions.validators import CompetitionMetadata
+from scripts.integration_guard import EXPECTED_TABLES
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
@@ -272,3 +273,26 @@ def test_fresh_schema_and_forward_identity_upgrade() -> None:
         transaction.set_rollback(True)
     # SET LOCAL and schema creation were rolled back together.
     assert not User.objects.filter(pk=identity).exists()
+
+
+def test_fresh_migration_graph_is_complete_and_idempotent() -> None:
+    # Fresh installation is distinct from the staged forward upgrade above.
+    # All DDL remains within the guarded DB, in a rolled-back private schema.
+    schema = connection.ops.quote_name("fds_fresh_" + token_hex(8))
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(f"CREATE SCHEMA {schema}")
+            cursor.execute(f"SET LOCAL search_path TO {schema}")
+        assert connection.introspection.table_names() == []
+        executor = MigrationExecutor(connection)
+        targets = executor.loader.graph.leaf_nodes()
+        assert executor.migration_plan(targets)
+        executor.migrate(targets)
+        assert set(connection.introspection.table_names()) == EXPECTED_TABLES
+        assert not User.objects.exists()
+        assert not Competition.objects.exists()
+        executor = MigrationExecutor(connection)
+        assert executor.migration_plan(targets) == []
+        executor.migrate(targets)
+        assert set(connection.introspection.table_names()) == EXPECTED_TABLES
+        transaction.set_rollback(True)

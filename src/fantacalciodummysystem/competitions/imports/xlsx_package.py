@@ -3,6 +3,7 @@
 """Strictly bounded OOXML preflight for the single supported calendar layout."""
 
 import re
+import zlib
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import PurePosixPath
@@ -128,12 +129,15 @@ def _load_xml(raw: bytes, deadline: ParseDeadline) -> dict[str, Element]:
                             raise ImportParseError("ZIP expansion limit exceeded")
                 if len(content) != entry.file_size:
                     raise ImportParseError("ZIP member length mismatch")
-                documents[entry.filename] = SafeET.fromstring(
-                    bytes(content),
-                    forbid_dtd=True,
-                    forbid_entities=True,
-                    forbid_external=True,
-                )
+                try:
+                    documents[entry.filename] = SafeET.fromstring(
+                        bytes(content),
+                        forbid_dtd=True,
+                        forbid_entities=True,
+                        forbid_external=True,
+                    )
+                except LookupError as exc:
+                    raise ImportParseError("Invalid XML encoding") from exc
                 # Bound structural complexity before handing any XML to openpyxl.
                 count = 0
                 stack: list[tuple[Element, int]] = [(documents[entry.filename], 0)]
@@ -153,6 +157,7 @@ def _load_xml(raw: bytes, deadline: ParseDeadline) -> dict[str, Element]:
                 deadline.check()
     except (
         BadZipFile,
+        zlib.error,
         OSError,
         RuntimeError,
         ParseError,
@@ -221,7 +226,8 @@ def _check_manifest(documents: dict[str, Element]) -> None:
                 not part.startswith("/")
                 or name in overrides
                 or name not in documents
-                or allowed_types.get(name) != child.get("ContentType")
+                or name not in allowed_types
+                or allowed_types[name] != child.get("ContentType")
             ):
                 raise ImportParseError("Unsupported XLSX content type")
             overrides.add(name)
