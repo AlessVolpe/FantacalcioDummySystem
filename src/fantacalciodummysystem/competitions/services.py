@@ -20,7 +20,13 @@ from .exceptions import (
     CompetitionNotFound,
     StaleSourceVersion,
 )
-from .models import Competition, CompetitionLifecycleEvent, Round, Score
+from .models import (
+    Competition,
+    CompetitionLifecycleEvent,
+    CompetitionRevision,
+    Round,
+    Score,
+)
 from .validators import (
     MAX_REASON_LENGTH,
     CompetitionMetadata,
@@ -216,8 +222,8 @@ def delete_draft(
     )
     if competition.status != CompetitionStatus.DRAFT:
         raise CompetitionConflict("Only draft competitions can be deleted")
-    # No revision model exists in PR 1. PR 4 must add its existence check
-    # under this same lock and a protected revision FK before enabling freeze.
+    if CompetitionRevision.objects.filter(competition=competition).exists():
+        raise CompetitionConflict("Competitions with revisions cannot be deleted")
     # Explicit aggregate deletion may remove the original calendar; remove
     # its fixtures first so protected team references cannot obstruct cleanup.
     Score.objects.filter(competition=competition).delete()

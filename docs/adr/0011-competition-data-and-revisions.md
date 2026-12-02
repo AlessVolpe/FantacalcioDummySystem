@@ -1,6 +1,6 @@
 # ADR 0011: Competition source data and immutable revisions
 
-**Status:** Accepted 2026-11-28; implementation pending.
+**Status:** Accepted 2026-11-28; core source and revision implementation in PRs 1–4; import provenance pending.
 
 ## Context
 

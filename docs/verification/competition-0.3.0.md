@@ -73,6 +73,19 @@ and completed restrictions, pending-only calendar reconciliation, final score
 remapping protection, activation/completion/reopening and finalized-prefix
 reports. Keep both strict type checkers mandatory. Do not execute CRD yet.
 
+## PR 4 verification additions
+
+Verify canonical JSON golden bytes and SHA-256, permutation invariance, directed
+fixture sensitivity, final versus pending zero, Unicode, numerical types,
+size/depth limits, and explicit sporting policy including unknown and unsupported
+configurations. Verify same-version idempotency, same-digest different versions,
+source version and historical name preservation, read integrity, draft deletion
+protection, archive retention, direct ORM/SQL UPDATE and DELETE rejection,
+policy SQL constraints, rollback, concurrent freeze and freeze/delete races.
+Forward upgrade preserves PR 3 confirmed rules and finalized scores without
+creating revisions or assuming a sporting policy. Extend both guarded table
+lists and retain both strict type checkers. Native execution is deferred.
+
 ## Property and integration strategy
 
 Use the existing deterministic `fds-ci` and exploratory `fds-explore` profiles.

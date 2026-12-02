@@ -20,6 +20,8 @@ EXPECTED_TABLES = {
     "competitions_fixture",
     "competitions_fixtureparticipation",
     "competitions_competitionrules",
+    "competitions_competitionrevision",
+    "competitions_competitionsportingpolicy",
     "competitions_score",
     "competitions_scorecorrection",
     "competitions_round",

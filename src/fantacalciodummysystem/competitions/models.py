@@ -435,3 +435,87 @@ class ScoreCorrection(models.Model):
                 name="score_correction_change_valid",
             ),
         ]
+
+
+class CompetitionSportingPolicy(models.Model):
+    """Explicit sporting policy; absent row means unknown, not native defaults."""
+
+    competition = models.OneToOneField(
+        Competition, on_delete=models.CASCADE, related_name="sporting_policy"
+    )
+    format_version = models.PositiveSmallIntegerField(default=1, editable=False)
+    origin = models.CharField(max_length=16)
+    win_points = models.PositiveBigIntegerField()
+    draw_points = models.PositiveBigIntegerField()
+    loss_points = models.PositiveBigIntegerField()
+    ranking_criteria = ArrayField(models.CharField(max_length=32), size=6)
+    updated_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(format_version=1), name="sporting_policy_format_v1"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(origin__in=["declared", "native_reference"]),
+                name="sporting_policy_origin_valid",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    win_points__lte=MAX_U32,
+                    draw_points__lte=MAX_U32,
+                    loss_points__lte=MAX_U32,
+                ),
+                name="sporting_policy_points_u32",
+            ),
+        ]
+
+
+class CompetitionRevision(models.Model):
+    """Immutable self-contained research input, not a native request or result."""
+
+    if TYPE_CHECKING:
+        competition_id: uuid.UUID
+        created_by_id: uuid.UUID
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    competition = models.ForeignKey(
+        Competition, on_delete=models.PROTECT, related_name="revisions"
+    )
+    revision_number = models.PositiveBigIntegerField(editable=False)
+    source_version = models.PositiveBigIntegerField(editable=False)
+    format_version = models.PositiveSmallIntegerField(default=1, editable=False)
+    snapshot = models.JSONField(editable=False)
+    content_sha256 = models.CharField(max_length=64, editable=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="created_competition_revisions",
+    )
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    reason = models.CharField(max_length=MAX_REASON_LENGTH, blank=True)
+
+    class Meta:
+        ordering = ["-revision_number"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["competition", "revision_number"],
+                name="competition_revision_number_unique",
+            ),
+            models.UniqueConstraint(
+                fields=["competition", "source_version"],
+                name="competition_revision_source_unique",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(revision_number__gte=1, source_version__gte=1),
+                name="competition_revision_versions_positive",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(format_version=1),
+                name="competition_revision_format_v1",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(content_sha256__regex=r"^[0-9a-f]{64}$"),
+                name="competition_revision_digest_valid",
+            ),
+        ]
