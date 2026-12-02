@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.CompetitionListView.as_view(), name="competition-list"),
+    path(
+        "<uuid:competition_id>/",
+        views.CompetitionDetailView.as_view(),
+        name="competition-detail",
+    ),
+    path(
+        "<uuid:competition_id>/teams/",
+        views.TeamListView.as_view(),
+        name="competition-team-list",
+    ),
+    path(
+        "<uuid:competition_id>/teams/<uuid:team_id>/",
+        views.TeamDetailView.as_view(),
+        name="competition-team-detail",
+    ),
+    path(
+        "<uuid:competition_id>/calendar/",
+        views.CalendarView.as_view(),
+        name="competition-calendar",
+    ),
+    path(
+        "<uuid:competition_id>/scores/",
+        views.ScoresView.as_view(),
+        name="competition-scores",
+    ),
+    path(
+        "<uuid:competition_id>/scores/corrections/",
+        views.ScoreCorrectionsView.as_view(),
+        name="competition-score-corrections",
+    ),
+    path(
+        "<uuid:competition_id>/score-basis/",
+        views.ScoreBasisView.as_view(),
+        name="competition-score-basis",
+    ),
+    path(
+        "<uuid:competition_id>/rules/",
+        views.RulesView.as_view(),
+        name="competition-rules",
+    ),
+    path(
+        "<uuid:competition_id>/sporting-policy/",
+        views.SportingPolicyView.as_view(),
+        name="competition-sporting-policy",
+    ),
+    path(
+        "<uuid:competition_id>/validation/",
+        views.ValidationView.as_view(),
+        name="competition-validation",
+    ),
+    path(
+        "<uuid:competition_id>/activate/",
+        views.ActivateView.as_view(),
+        name="competition-activate",
+    ),
+    path(
+        "<uuid:competition_id>/complete/",
+        views.CompleteView.as_view(),
+        name="competition-complete",
+    ),
+    path(
+        "<uuid:competition_id>/reopen/",
+        views.ReopenView.as_view(),
+        name="competition-reopen",
+    ),
+    path(
+        "<uuid:competition_id>/archive/",
+        views.ArchiveView.as_view(),
+        name="competition-archive",
+    ),
+    path(
+        "<uuid:competition_id>/lifecycle-events/",
+        views.LifecycleEventsView.as_view(),
+        name="competition-lifecycle-events",
+    ),
+    path(
+        "<uuid:competition_id>/revisions/",
+        views.RevisionListView.as_view(),
+        name="competition-revisions",
+    ),
+    path(
+        "<uuid:competition_id>/revisions/<uuid:revision_id>/",
+        views.RevisionDetailView.as_view(),
+        name="competition-revision-detail",
+    ),
+    path(
+        "<uuid:competition_id>/revisions/<uuid:revision_id>/snapshot/",
+        views.SnapshotDownloadView.as_view(),
+        name="competition-revision-snapshot",
+    ),
+]

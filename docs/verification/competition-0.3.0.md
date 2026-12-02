@@ -86,6 +86,23 @@ Forward upgrade preserves PR 3 confirmed rules and finalized scores without
 creating revisions or assuming a sporting policy. Extend both guarded table
 lists and retain both strict type checkers. Native execution is deferred.
 
+## PR 5 HTTP acceptance additions
+
+Verify the complete competition route inventory against the generated OpenAPI
+schema, all protected operations anonymously, session CSRF and private nested
+lookups (including staff accounts). Reject invalid or missing expected-version
+headers, unknown/coerced input fields and unsupported query parameters. Check
+409 stale-version errors, rollback and same-version no-ops; bigint versions
+and identifiers must be transported as exact decimal strings. Verify ordinary
+16 KiB and selected aggregate 256 KiB boundaries with maximum-size synthetic
+calendars and score batches; preserve duplicate-key and nonfinite rejection.
+Exercise end-to-end manual entry, lifecycle, correction audit, revision freeze
+201/200 idempotency, exact canonical bytes and digest, archive reads and protected
+deletion. Concurrent HTTP freeze requests must return one 201 and one 200
+with the same revision identity. Generate the canonical OpenAPI file against
+the locked environment and verify schema drift before merging. See the
+[HTTP resource contract](../architecture/competition-api.md).
+
 ## Property and integration strategy
 
 Use the existing deterministic `fds-ci` and exploratory `fds-explore` profiles.

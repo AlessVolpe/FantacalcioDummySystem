@@ -7,6 +7,7 @@ from . import docs, views
 urlpatterns = [
     path("auth/me/", views.me, name="auth-me"),
     path("auth/", include("fantacalciodummysystem.accounts.urls")),
+    path("competitions/", include("fantacalciodummysystem.api.v1.competitions.urls")),
     path("health/live/", views.LivenessView.as_view(), name="health-live"),
     path("health/ready/", views.ReadinessView.as_view(), name="health-ready"),
     path("schema/", docs.schema, name="api-schema"),
