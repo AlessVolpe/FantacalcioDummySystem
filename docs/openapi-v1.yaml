@@ -2244,6 +2244,1018 @@ paths:
           pattern: ^[1-9][0-9]{0,18}$
           maxLength: 19
           description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/imports/:
+    get:
+      operationId: competitionImportList
+      summary: List effective imports
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  next:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  previous:
+                    anyOf:
+                    - type: string
+                      format: uri
+                    - type: 'null'
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        source_version:
+                          type: string
+                          pattern: ^[1-9][0-9]{0,18}$
+                          maxLength: 19
+                          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                        source_format:
+                          type: string
+                          enum:
+                          - fds-json-v1
+                          - fantacalcio-calendar-xlsx-v1
+                        source_sha256:
+                          type: string
+                          pattern: ^[0-9a-f]{64}$
+                        created_by_id:
+                          type: string
+                          format: uuid
+                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                        created_at:
+                          type: string
+                          format: date-time
+                      required:
+                      - id
+                      - source_version
+                      - source_format
+                      - source_sha256
+                      - created_by_id
+                      - created_at
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 100
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                required:
+                - count
+                - next
+                - previous
+                - results
+                - source_version
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+  /api/v1/competitions/{competition_id}/imports/apply/:
+    post:
+      operationId: competitionImportApply
+      summary: Apply a confirmed historical import
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  created:
+                    type: boolean
+                  record:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                      source_version:
+                        type: string
+                        pattern: ^[1-9][0-9]{0,18}$
+                        maxLength: 19
+                        description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                      source_format:
+                        type: string
+                        enum:
+                        - fds-json-v1
+                        - fantacalcio-calendar-xlsx-v1
+                      source_sha256:
+                        type: string
+                        pattern: ^[0-9a-f]{64}$
+                      created_by_id:
+                        type: string
+                        format: uuid
+                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                      created_at:
+                        type: string
+                        format: date-time
+                    required:
+                    - id
+                    - source_version
+                    - source_format
+                    - source_sha256
+                    - created_by_id
+                    - created_at
+                    additionalProperties: false
+                required:
+                - source_version
+                - created
+                - record
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '201':
+          description: New effective import recorded.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  created:
+                    type: boolean
+                  record:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                      source_version:
+                        type: string
+                        pattern: ^[1-9][0-9]{0,18}$
+                        maxLength: 19
+                        description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                      source_format:
+                        type: string
+                        enum:
+                        - fds-json-v1
+                        - fantacalcio-calendar-xlsx-v1
+                      source_sha256:
+                        type: string
+                        pattern: ^[0-9a-f]{64}$
+                      created_by_id:
+                        type: string
+                        format: uuid
+                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                      created_at:
+                        type: string
+                        format: date-time
+                    required:
+                    - id
+                    - source_version
+                    - source_format
+                    - source_sha256
+                    - created_by_id
+                    - created_at
+                    additionalProperties: false
+                required:
+                - source_version
+                - created
+                - record
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+      requestBody:
+        required: true
+        description: Exactly one file and one UTF-8 JSON metadata field. Entire multipart
+          request at most 2 MiB.
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                metadata:
+                  type: string
+                  description: JSON object encoded as a form field.
+                  contentMediaType: application/json
+                  contentSchema:
+                    type: object
+                    properties:
+                      format:
+                        type: string
+                        enum:
+                        - fds-json-v1
+                        - fantacalcio-calendar-xlsx-v1
+                      mapping:
+                        type: object
+                        additionalProperties:
+                          anyOf:
+                          - type: string
+                            format: uuid
+                            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                          - type: 'null'
+                        minProperties: 2
+                        maxProperties: 20
+                        description: Exact source IDs mapped to existing UUIDs or
+                          null for explicit creation.
+                      preview_token:
+                        type: string
+                        minLength: 1
+                        maxLength: 2048
+                      confirm_score_basis:
+                        type: boolean
+                      confirm_result_status:
+                        type: boolean
+                      confirm_corrections:
+                        type: boolean
+                      correction_reason:
+                        type: string
+                        minLength: 0
+                        maxLength: 500
+                      confirm_season_change:
+                        type: boolean
+                    required:
+                    - format
+                    - mapping
+                    - preview_token
+                    - confirm_score_basis
+                    - confirm_result_status
+                    additionalProperties: false
+              required:
+              - file
+              - metadata
+              additionalProperties: false
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/imports/preview/:
+    post:
+      operationId: competitionImportPreview
+      summary: Preview an authorized historical import
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+        csrfToken: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  source_format:
+                    type: string
+                    enum:
+                    - fds-json-v1
+                    - fantacalcio-calendar-xlsx-v1
+                  source_sha256:
+                    type: string
+                    pattern: ^[0-9a-f]{64}$
+                  season_start_year:
+                    type: integer
+                    minimum: 1988
+                    maximum: 9998
+                  team_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 20
+                  round_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 38
+                  final_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 760
+                  pending_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 760
+                  reported_result_count:
+                    type: integer
+                    minimum: 0
+                    maximum: 380
+                  suggestions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        source_id:
+                          type: string
+                          minLength: 1
+                          maxLength: 255
+                        name:
+                          type: string
+                          minLength: 1
+                          maxLength: 255
+                          description: Trimmed nonempty name, at most 255 UTF-8 bytes.
+                        exact_matches:
+                          type: array
+                          items:
+                            type: string
+                            format: uuid
+                            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                          minItems: 0
+                          maxItems: 20
+                      required:
+                      - source_id
+                      - name
+                      - exact_matches
+                      additionalProperties: false
+                    minItems: 0
+                    maxItems: 20
+                  plan:
+                    anyOf:
+                    - type: object
+                      properties:
+                        new_teams:
+                          type: integer
+                          minimum: 0
+                          maximum: 20
+                        added_rounds:
+                          type: integer
+                          minimum: 0
+                          maximum: 38
+                        removed_rounds:
+                          type: integer
+                          minimum: 0
+                          maximum: 38
+                        remapped_rounds:
+                          type: integer
+                          minimum: 0
+                          maximum: 38
+                        added_fixtures:
+                          type: integer
+                          minimum: 0
+                          maximum: 380
+                        removed_fixtures:
+                          type: integer
+                          minimum: 0
+                          maximum: 380
+                        newly_final:
+                          type: integer
+                          minimum: 0
+                          maximum: 760
+                        season_changed:
+                          type: boolean
+                        rules_changed:
+                          type: boolean
+                        policy_changed:
+                          type: boolean
+                        score_basis_changed:
+                          type: boolean
+                        native_compatibility:
+                          type: string
+                          enum:
+                          - reference_compatible
+                          - unsupported_policy
+                          - unknown_policy
+                        corrections:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              team_id:
+                                type: string
+                                format: uuid
+                                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                              serie_a_matchday:
+                                type: integer
+                                minimum: 1
+                                maximum: 38
+                              old_points_tenths:
+                                type: integer
+                                minimum: 0
+                                maximum: 4294967295
+                              old_status:
+                                type: string
+                                enum:
+                                - FINAL
+                                - PENDING
+                              new_points_tenths:
+                                type: integer
+                                minimum: 0
+                                maximum: 4294967295
+                              new_status:
+                                type: string
+                                enum:
+                                - FINAL
+                                - PENDING
+                            required:
+                            - team_id
+                            - serie_a_matchday
+                            - old_points_tenths
+                            - old_status
+                            - new_points_tenths
+                            - new_status
+                            additionalProperties: false
+                          minItems: 0
+                          maxItems: 760
+                      required:
+                      - new_teams
+                      - added_rounds
+                      - removed_rounds
+                      - remapped_rounds
+                      - added_fixtures
+                      - removed_fixtures
+                      - newly_final
+                      - season_changed
+                      - rules_changed
+                      - policy_changed
+                      - score_basis_changed
+                      - native_compatibility
+                      - corrections
+                      additionalProperties: false
+                    - type: 'null'
+                  preview_token:
+                    anyOf:
+                    - type: string
+                      minLength: 1
+                      maxLength: 2048
+                    - type: 'null'
+                required:
+                - source_version
+                - source_format
+                - source_sha256
+                - season_start_year
+                - team_count
+                - round_count
+                - final_count
+                - pending_count
+                - reported_result_count
+                - suggestions
+                - plan
+                - preview_token
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        description: Exactly one file and one UTF-8 JSON metadata field. Entire multipart
+          request at most 2 MiB.
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                metadata:
+                  type: string
+                  description: JSON object encoded as a form field.
+                  contentMediaType: application/json
+                  contentSchema:
+                    type: object
+                    properties:
+                      format:
+                        type: string
+                        enum:
+                        - fds-json-v1
+                        - fantacalcio-calendar-xlsx-v1
+                      mapping:
+                        type: object
+                        additionalProperties:
+                          anyOf:
+                          - type: string
+                            format: uuid
+                            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                          - type: 'null'
+                        minProperties: 2
+                        maxProperties: 20
+                        description: Exact source IDs mapped to existing UUIDs or
+                          null for explicit creation.
+                    required:
+                    - format
+                    additionalProperties: false
+              required:
+              - file
+              - metadata
+              additionalProperties: false
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: X-Expected-Source-Version
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+          maxLength: 19
+          description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+  /api/v1/competitions/{competition_id}/imports/{import_id}/:
+    get:
+      operationId: competitionImportRead
+      summary: Read import evidence
+      tags:
+      - Competitions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  source_version:
+                    type: string
+                    pattern: ^[1-9][0-9]{0,18}$
+                    maxLength: 19
+                    description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+                  source_format:
+                    type: string
+                    enum:
+                    - fds-json-v1
+                    - fantacalcio-calendar-xlsx-v1
+                  source_sha256:
+                    type: string
+                    pattern: ^[0-9a-f]{64}$
+                  created_by_id:
+                    type: string
+                    format: uuid
+                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                  created_at:
+                    type: string
+                    format: date-time
+                  evidence:
+                    type: object
+                    properties:
+                      format_version:
+                        type: integer
+                        const: 1
+                      source_format:
+                        type: string
+                        enum:
+                        - fds-json-v1
+                        - fantacalcio-calendar-xlsx-v1
+                      source_sha256:
+                        type: string
+                        pattern: ^[0-9a-f]{64}$
+                      season_start_year:
+                        type: integer
+                        minimum: 1988
+                        maximum: 9998
+                      score_basis_confirmed:
+                        type: boolean
+                        const: true
+                      result_status_confirmed:
+                        type: boolean
+                        const: true
+                      team_mapping:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            source_id:
+                              type: string
+                              minLength: 1
+                              maxLength: 255
+                            team_uuid:
+                              type: string
+                              format: uuid
+                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                          required:
+                          - source_id
+                          - team_uuid
+                          additionalProperties: false
+                        minItems: 0
+                        maxItems: 20
+                      rounds:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            league_ordinal:
+                              type: integer
+                              minimum: 1
+                              maximum: 38
+                            serie_a_matchday:
+                              type: integer
+                              minimum: 1
+                              maximum: 38
+                            fixtures:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  home_uuid:
+                                    type: string
+                                    format: uuid
+                                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                  away_uuid:
+                                    type: string
+                                    format: uuid
+                                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                required:
+                                - home_uuid
+                                - away_uuid
+                                additionalProperties: false
+                              minItems: 1
+                              maxItems: 10
+                          required:
+                          - league_ordinal
+                          - serie_a_matchday
+                          - fixtures
+                          additionalProperties: false
+                        minItems: 0
+                        maxItems: 38
+                      score_observations:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            team_uuid:
+                              type: string
+                              format: uuid
+                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                            serie_a_matchday:
+                              type: integer
+                              minimum: 1
+                              maximum: 38
+                            points_tenths:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            status:
+                              type: string
+                              enum:
+                              - FINAL
+                              - PENDING
+                          required:
+                          - team_uuid
+                          - serie_a_matchday
+                          - points_tenths
+                          - status
+                          additionalProperties: false
+                        minItems: 0
+                        maxItems: 760
+                      reported_results:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            serie_a_matchday:
+                              type: integer
+                              minimum: 1
+                              maximum: 38
+                            home_uuid:
+                              type: string
+                              format: uuid
+                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                            away_uuid:
+                              type: string
+                              format: uuid
+                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                            home_goals:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                            away_goals:
+                              type: integer
+                              minimum: 0
+                              maximum: 4294967295
+                          required:
+                          - serie_a_matchday
+                          - home_uuid
+                          - away_uuid
+                          - home_goals
+                          - away_goals
+                          additionalProperties: false
+                        minItems: 0
+                        maxItems: 380
+                    required:
+                    - format_version
+                    - source_format
+                    - source_sha256
+                    - season_start_year
+                    - score_basis_confirmed
+                    - result_status_confirmed
+                    - team_mapping
+                    - rounds
+                    - score_observations
+                    - reported_results
+                    additionalProperties: false
+                required:
+                - id
+                - source_version
+                - source_format
+                - source_sha256
+                - created_by_id
+                - created_at
+                - evidence
+                additionalProperties: false
+          headers:
+            X-Source-Version:
+              schema:
+                type: string
+                pattern: ^[1-9][0-9]{0,18}$
+                maxLength: 19
+                description: Decimal signed-bigint identifier/version, 1–9223372036854775807.
+              description: Current competition source version.
+        '400':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '405':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '406':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Problem Details response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: competition_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+      - name: import_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
   /api/v1/competitions/{competition_id}/lifecycle-events/:
     get:
       operationId: competitionLifecycleEvents
@@ -3268,8 +4280,164 @@ paths:
                             type: array
                             items:
                               type: object
+                              properties:
+                                format_version:
+                                  type: integer
+                                  const: 1
+                                source_format:
+                                  type: string
+                                  enum:
+                                  - fds-json-v1
+                                  - fantacalcio-calendar-xlsx-v1
+                                source_sha256:
+                                  type: string
+                                  pattern: ^[0-9a-f]{64}$
+                                season_start_year:
+                                  type: integer
+                                  minimum: 1988
+                                  maximum: 9998
+                                score_basis_confirmed:
+                                  type: boolean
+                                  const: true
+                                result_status_confirmed:
+                                  type: boolean
+                                  const: true
+                                team_mapping:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      source_id:
+                                        type: string
+                                        minLength: 1
+                                        maxLength: 255
+                                      team_uuid:
+                                        type: string
+                                        format: uuid
+                                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                    required:
+                                    - source_id
+                                    - team_uuid
+                                    additionalProperties: false
+                                  minItems: 0
+                                  maxItems: 20
+                                rounds:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      league_ordinal:
+                                        type: integer
+                                        minimum: 1
+                                        maximum: 38
+                                      serie_a_matchday:
+                                        type: integer
+                                        minimum: 1
+                                        maximum: 38
+                                      fixtures:
+                                        type: array
+                                        items:
+                                          type: object
+                                          properties:
+                                            home_uuid:
+                                              type: string
+                                              format: uuid
+                                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                            away_uuid:
+                                              type: string
+                                              format: uuid
+                                              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                          required:
+                                          - home_uuid
+                                          - away_uuid
+                                          additionalProperties: false
+                                        minItems: 1
+                                        maxItems: 10
+                                    required:
+                                    - league_ordinal
+                                    - serie_a_matchday
+                                    - fixtures
+                                    additionalProperties: false
+                                  minItems: 0
+                                  maxItems: 38
+                                score_observations:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      team_uuid:
+                                        type: string
+                                        format: uuid
+                                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                      serie_a_matchday:
+                                        type: integer
+                                        minimum: 1
+                                        maximum: 38
+                                      points_tenths:
+                                        type: integer
+                                        minimum: 0
+                                        maximum: 4294967295
+                                      status:
+                                        type: string
+                                        enum:
+                                        - FINAL
+                                        - PENDING
+                                    required:
+                                    - team_uuid
+                                    - serie_a_matchday
+                                    - points_tenths
+                                    - status
+                                    additionalProperties: false
+                                  minItems: 0
+                                  maxItems: 760
+                                reported_results:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      serie_a_matchday:
+                                        type: integer
+                                        minimum: 1
+                                        maximum: 38
+                                      home_uuid:
+                                        type: string
+                                        format: uuid
+                                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                      away_uuid:
+                                        type: string
+                                        format: uuid
+                                        pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                      home_goals:
+                                        type: integer
+                                        minimum: 0
+                                        maximum: 4294967295
+                                      away_goals:
+                                        type: integer
+                                        minimum: 0
+                                        maximum: 4294967295
+                                    required:
+                                    - serie_a_matchday
+                                    - home_uuid
+                                    - away_uuid
+                                    - home_goals
+                                    - away_goals
+                                    additionalProperties: false
+                                  minItems: 0
+                                  maxItems: 380
+                              required:
+                              - format_version
+                              - source_format
+                              - source_sha256
+                              - season_start_year
+                              - score_basis_confirmed
+                              - result_status_confirmed
+                              - team_mapping
+                              - rounds
+                              - score_observations
+                              - reported_results
+                              additionalProperties: false
                             minItems: 0
-                            maxItems: 0
+                            maxItems: 1
                         required:
                         - format_version
                         - imports
@@ -3647,8 +4815,164 @@ paths:
                         type: array
                         items:
                           type: object
+                          properties:
+                            format_version:
+                              type: integer
+                              const: 1
+                            source_format:
+                              type: string
+                              enum:
+                              - fds-json-v1
+                              - fantacalcio-calendar-xlsx-v1
+                            source_sha256:
+                              type: string
+                              pattern: ^[0-9a-f]{64}$
+                            season_start_year:
+                              type: integer
+                              minimum: 1988
+                              maximum: 9998
+                            score_basis_confirmed:
+                              type: boolean
+                              const: true
+                            result_status_confirmed:
+                              type: boolean
+                              const: true
+                            team_mapping:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  source_id:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 255
+                                  team_uuid:
+                                    type: string
+                                    format: uuid
+                                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                required:
+                                - source_id
+                                - team_uuid
+                                additionalProperties: false
+                              minItems: 0
+                              maxItems: 20
+                            rounds:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  league_ordinal:
+                                    type: integer
+                                    minimum: 1
+                                    maximum: 38
+                                  serie_a_matchday:
+                                    type: integer
+                                    minimum: 1
+                                    maximum: 38
+                                  fixtures:
+                                    type: array
+                                    items:
+                                      type: object
+                                      properties:
+                                        home_uuid:
+                                          type: string
+                                          format: uuid
+                                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                        away_uuid:
+                                          type: string
+                                          format: uuid
+                                          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                      required:
+                                      - home_uuid
+                                      - away_uuid
+                                      additionalProperties: false
+                                    minItems: 1
+                                    maxItems: 10
+                                required:
+                                - league_ordinal
+                                - serie_a_matchday
+                                - fixtures
+                                additionalProperties: false
+                              minItems: 0
+                              maxItems: 38
+                            score_observations:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  team_uuid:
+                                    type: string
+                                    format: uuid
+                                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                  serie_a_matchday:
+                                    type: integer
+                                    minimum: 1
+                                    maximum: 38
+                                  points_tenths:
+                                    type: integer
+                                    minimum: 0
+                                    maximum: 4294967295
+                                  status:
+                                    type: string
+                                    enum:
+                                    - FINAL
+                                    - PENDING
+                                required:
+                                - team_uuid
+                                - serie_a_matchday
+                                - points_tenths
+                                - status
+                                additionalProperties: false
+                              minItems: 0
+                              maxItems: 760
+                            reported_results:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  serie_a_matchday:
+                                    type: integer
+                                    minimum: 1
+                                    maximum: 38
+                                  home_uuid:
+                                    type: string
+                                    format: uuid
+                                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                  away_uuid:
+                                    type: string
+                                    format: uuid
+                                    pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+                                  home_goals:
+                                    type: integer
+                                    minimum: 0
+                                    maximum: 4294967295
+                                  away_goals:
+                                    type: integer
+                                    minimum: 0
+                                    maximum: 4294967295
+                                required:
+                                - serie_a_matchday
+                                - home_uuid
+                                - away_uuid
+                                - home_goals
+                                - away_goals
+                                additionalProperties: false
+                              minItems: 0
+                              maxItems: 380
+                          required:
+                          - format_version
+                          - source_format
+                          - source_sha256
+                          - season_start_year
+                          - score_basis_confirmed
+                          - result_status_confirmed
+                          - team_mapping
+                          - rounds
+                          - score_observations
+                          - reported_results
+                          additionalProperties: false
                         minItems: 0
-                        maxItems: 0
+                        maxItems: 1
                     required:
                     - format_version
                     - imports
