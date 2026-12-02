@@ -175,11 +175,13 @@ The final report has 136 missed statements and 112 missed branch destinations.
 No further coverage expansion is required solely to meet a percentage target.
 
 These reports measure executed application paths, not successful assertions.
-The exported working-tree diff contains seven modified baseline files and
-omits the four new review/test files; their presence, inclusion in the final
-commit and successful execution must be verified separately. Full local test
-counts, strict checks and cross-platform PR 7 CI results must not be inferred
-from coverage totals.
+The final exported diff was checked against the exact post-PR 6 baseline and
+contains all 11 intended changed files, including the four new review/test
+files. Forward and reverse patch application and Git whitespace checks passed.
+The final diff matches the intended patches apart from formatting-only changes.
+Inclusion in the final commit, full local test counts, strict checks and
+cross-platform PR 7 CI results still require separate verification; they must
+not be inferred from coverage totals.
 
 ## Residual risk and deferred scope
 
