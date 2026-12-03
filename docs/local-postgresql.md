@@ -216,7 +216,8 @@ transactionally rolled-back private schema; it never downgrades public tables.
 CI uses PostgreSQL 19 in an ephemeral Linux container and a native temporary
 Windows cluster, with generated masked credentials. Both run the same suite;
 the automatic release workflow reuses these checks. For combined branch coverage
-and milestone acceptance, see [backend verification](verification/backend-0.2.0.md).
+and milestone acceptance, see [backend verification](verification/backend-0.2.0.md)
+and [competition verification](verification/competition-0.3.0.md).
 Production migration/runtime privilege provisioning remains deferred to 0.9.0.
 
 Never run migrations against a database with existing important data during

@@ -1,14 +1,16 @@
 # Competition management acceptance: 0.3.0
 
-**Status:** planned verification, not execution evidence. The application
-remains 0.2.0 until the release closure PR. The baseline is the published
+**Status:** implementation acceptance complete; release-commit verification and
+source prerelease publication pending the automatic closure workflow. This
+record preserves the implementation evidence separately from the original
+verification procedure. The prior baseline is the published
 [v0.2.0](https://github.com/AlessVolpe/FantacalcioDummySystem/releases/tag/v0.2.0)
 release and its [acceptance record](backend-0.2.0.md).
 
 ## Milestone boundaries
 
 Follow the [roadmap](../roadmap.md), [competition architecture](../architecture/competitions.md)
-and [historical import contract](../architecture/competition-import.md).
+and [implemented historical import contract](../architecture/competition-import-v1.md).
 CRD v3.1.4/wire 1.0 guides domain compatibility; executable integration and
 native verification are 0.4.0 work. No ranking, generation or experiment
 execution is implemented in Python.
@@ -137,8 +139,8 @@ for the pinned PR 6 baseline, selected threat model, reproduced parser defects,
 remediation and consolidated test additions. Preserve both deterministic and
 exploratory profiles, guarded PostgreSQL migration/concurrency checks and
 independent manual-versus-import sporting-input equivalence. Treat the review's
-focused parser results as limited execution evidence; full locked local/CI
-results and final release acceptance remain to be recorded.
+focused parser results as limited execution evidence; full locked verification
+is recorded below for the merged implementation candidate.
 
 ## Release evidence
 
@@ -157,3 +159,126 @@ publication, automated provider synchronization, operational deployment and
 external security assessment. Record any new limitations and unfinished
 acceptance criteria explicitly; do not mark implementation complete solely
 because its planned model or API exists.
+
+## Acceptance evidence
+
+### Implementation baseline and PRs
+
+Implementation candidate: [`c8c1e9c9bb4d5a138baaded3bc36e42936d5344d`](https://github.com/AlessVolpe/FantacalcioDummySystem/commit/c8c1e9c9bb4d5a138baaded3bc36e42936d5344d),
+main after [PR #24](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/24), merged on 2026-12-03 at 01:12 UTC.
+All seven required checks passed on that exact revision. Application metadata
+was still 0.2.0; the automatic release publication job was correctly skipped.
+
+| PR | Merged deliverable | Implementation evidence |
+| --- | --- | --- |
+| [#16](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/16) | Architecture and housekeeping | ADRs 0010–0012 and scope recorded |
+| [#17](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/17) | Ownership and persistence | Owner-scoped aggregate, lifecycle and migrations |
+| [#18](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/18) | Teams and calendar | UUID stability, round mapping, constraints and races |
+| [#20](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/20) | Scores and rules | Exact tenths, capacity, lifecycle, corrections and rollback |
+| [#21](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/21) | Revisions and policy | Canonical bytes/digest, same-version reuse, immutability and races |
+| [#22](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/22) | REST resources | Route contract, CSRF, authorization, error and version semantics |
+| [#23](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/23) | Historical imports | Supported formats, preview/apply, mapping, reconciliation and evidence |
+| [#24](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/24) | Consolidated verification | Adversarial properties, authorization inventory, independent reconstruction, fresh/forward migration and controlled races |
+
+CI-only dependency maintenance [#19](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/19) is not a separate
+competition implementation PR.
+
+### Required checks
+
+| Required check | Result | Exact job |
+| --- | --- | --- |
+| Python quality (Linux) | Passed | [143923960412](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009675028/job/143923960412) |
+| Python quality (Windows) | Passed | [143923960773](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009675028/job/143923960773) |
+| Dependency audit (Linux) | Passed | [143923960521](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009674910/job/143923960521) |
+| Dependency audit (Windows) | Passed | [143923960087](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009674910/job/143923960087) |
+| Secret scanning | Passed | [143923960471](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009674910/job/143923960471) |
+| Scoped commit validation | Passed | [143923960345](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009674950/job/143923960345) |
+| Release metadata validation | Passed | [143923961227](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009675093/job/143923961227) |
+
+### Implementation acceptance matrix
+
+| Criterion | Evidence/status |
+| --- | --- |
+| Locked environment, Ruff, mypy and Pyrefly | Passed in both quality jobs; 133 mypy source files, zero Pyrefly errors (one suppression) |
+| Database-free regression and deterministic properties | Passed; 528 tests per CI platform |
+| Exploratory Hypothesis profile and local system checks | Maintainer marked passed in PR #24 verification checklist |
+| Guarded PostgreSQL, fresh/forward migrations, preservation and idempotency | Passed in both 159-test integration suites |
+| Private HTTP operations, CSRF, account eligibility and nested ownership | Passed in both suites, including the consolidated route inventory tests |
+| Historical input validation and independent reconstruction | Passed; JSON/XLSX, bounded adversarial inputs and 10-team/35-round manual-versus-import equivalence |
+| Transaction and concurrency guarantees | Passed; 12 controlled import race scenarios, immutable revisions and rollback tests |
+| OpenAPI schema consistency | Passed in both quality jobs |
+| Security review and remediation | Four reproduced findings addressed in PR #24; see separate review and residual risks |
+| Combined coverage | 95% rounded on both platforms; 95.10% in maintainer local XML |
+| Implementation acceptance | Complete |
+| Exact release-commit verification, tag and publication | Pending automatic workflow after closure merge |
+
+### Reproducible baseline
+
+| Metric | Linux | Windows |
+| --- | ---: | ---: |
+| Database-free tests passed | 528 | 528 |
+| PostgreSQL integration tests passed | 159 | 159 |
+| Total tests passed | 687 | 687 |
+| Strict mypy source files checked | 133 | 133 |
+| Application statements | 4092 | 4092 |
+| Executed statements | 3956 | 3956 |
+| Missing statements | 136 | 136 |
+| Statement coverage | 96.68% | 96.68% |
+| Branch destinations | 972 | 972 |
+| Partial branches | 110 | 110 |
+| Combined coverage (CI rounded) | 95% | 95% |
+
+The exact CI job logs identify Python 3.13.18 on Linux and 3.13.17 on Windows,
+with pytest 9.2.0. Both jobs use the locked environment and the deterministic
+`fds-ci` profile, then append the guarded PostgreSQL suite to the same coverage
+run. The maintainer marked all local verification items passed in PR #24;
+exact local test counts were not supplied. The supplied final local XML
+(Coverage.py 7.17.5) reports 3956/4092 statements and 860/972 branch destinations,
+i.e. 96.68% statement, 88.48% branch-destination and 95.10% combined coverage.
+The local branch-destination count is not inferred from the rounded CI totals
+or the count of partial branches. The 112 missed local destinations and 110 CI
+partial branches are different metrics. The previous released 0.2.0 baseline
+had 292 passing tests and 98% combined coverage (rounded); PR 7 improved the
+post-PR 6 local-comparable baseline from 93.22% to 95.10%. No numerical coverage
+gate or coverage exclusion was added. See the security review for the focused
+coverage comparison and limitations.
+
+The [implementation quality workflow](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009675028)
+produced the following XML/HTML artifacts:
+
+| Platform | Artifact name | Artifact ID |
+| --- | --- | ---: |
+| Linux | `backend-coverage-ubuntu-latest-1` | [15672544089](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009675028/artifacts/15672544089) |
+| Windows | `backend-coverage-windows-latest-1` | [15672199909](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009675028/artifacts/15672199909) |
+
+Both archives were listed as available when the evidence was collected on
+2026-12-03. The job logs establish the CI totals above; the post-merge XML
+archives have not been independently compared here. Artifact retention is 14
+days and logs are also subject to retention; preserve the identifiers and
+numerical evidence separately. Uncovered defensive and parser paths remain
+possible future regression opportunities, not evidence of additional defects.
+
+### Release closure
+
+This closure changes documentation and the application version plus its locked
+editable package entry to 0.3.0, without changing runtime behavior, dependency
+versions, migrations, API v1, snapshot v1, import formats or the release workflow.
+Follow [the automatic release procedure](../releasing.md). After merge, the
+version-increase workflow must run the reusable quality, security and commit
+checks on the exact merge commit, then create the lightweight `v0.3.0` tag
+and publish its GitHub source prerelease. Do not manually create the tag.
+
+The closure merge SHA, reusable workflow results, tag target and publication
+date cannot be recorded before the workflow runs. Verify them after merge and
+record them in a subsequent documentation-only reconciliation, without moving
+the published tag or bumping the version again. Until then this record attests
+to implementation acceptance, not successful release publication.
+
+### Deferred work
+
+Native execution and provider compatibility, experiment orchestration,
+frontend, collaboration, publication and deployment remain out of scope. The
+next milestone is 0.4.0: review the actual target CRD release/artifact, wire
+contract and sporting-policy compatibility before implementing the adapter.
+Residual security risks (operational resource limits, production DB roles,
+retention, external assessment) remain documented in the separate review.

@@ -76,7 +76,9 @@ Use bounded, database-free Hypothesis properties for input invariants. The
 Coverage includes branches as well as statements. CI combines database-free and
 PostgreSQL coverage and uploads XML and HTML reports on both platforms. There
 is no numerical gate yet. See [backend verification](docs/verification/backend-0.2.0.md)
-for the property profiles, combined coverage commands and acceptance procedure.
+for the property profiles and combined coverage commands, and
+[competition verification](docs/verification/competition-0.3.0.md) for the
+0.3.0 acceptance evidence.
 
 Install optional local Git hooks once per clone:
 

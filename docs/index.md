@@ -6,19 +6,20 @@ application reference; the native mathematical and algorithmic contracts remain
 in [Central Ranking Dogma (CRD)](https://github.com/AlessVolpe/CentralRankingDogma/blob/master/docs/index.md).
 
 **Status:** repository foundations (0.1.1) and backend foundations (0.2.0)
-released. See the [backend acceptance record](verification/backend-0.2.0.md)
-for release evidence. Competition management (0.3.0) is the current milestone;
-its [architecture](architecture/competitions.md), [import contract](architecture/competition-import.md)
-and [acceptance procedure](verification/competition-0.3.0.md) describe the agreed
-implementation direction, not yet implemented Python modules.
+released. Competition management (0.3.0) is implemented and verified; its
+[acceptance record](verification/competition-0.3.0.md) distinguishes implementation
+evidence from automatic release publication. See [competition architecture](architecture/competitions.md),
+[private competition API](architecture/competition-api.md), [historical imports](architecture/competition-import-v1.md)
+and the [security review](verification/competition-security-review-0.3.0.md).
+Native integration (0.4.0) is the next implementation milestone.
 
 ## Reading paths
 
 | Audience | Documents |
 | --- | --- |
-| Developers | [System architecture](architecture/system.md), [backend foundations](architecture/backend.md), [authentication](architecture/authentication.md), [module boundaries and logical data model](architecture/modules.md), [data flow](architecture/data-flow.md), [contributing](../CONTRIBUTING.md) |
+| Developers | [System architecture](architecture/system.md), [backend foundations](architecture/backend.md), [authentication](architecture/authentication.md), [competition management](architecture/competitions.md), [competition API](architecture/competition-api.md), [historical imports](architecture/competition-import-v1.md), [module boundaries and logical data model](architecture/modules.md), [data flow](architecture/data-flow.md), [contributing](../CONTRIBUTING.md) |
 | Researchers | [Research workflow and lifecycle](architecture/data-flow.md), [reproducibility](adr/0005-experiment-reproducibility.md), [CRD methodology](https://github.com/AlessVolpe/CentralRankingDogma/blob/master/docs/research/methodology.md) |
-| Maintainers | [Architecture decision records](adr/README.md), [roadmap and milestone exit criteria](roadmap.md), [security policy](../SECURITY.md), [changelog](../CHANGELOG.md) |
+| Maintainers | [Architecture decision records](adr/README.md), [roadmap and milestone exit criteria](roadmap.md), [security policy](../SECURITY.md), [backend acceptance](verification/backend-0.2.0.md), [competition acceptance](verification/competition-0.3.0.md), [competition security review](verification/competition-security-review-0.3.0.md), [release procedure](releasing.md), [changelog](../CHANGELOG.md) |
 
 ## Documentation conventions
 

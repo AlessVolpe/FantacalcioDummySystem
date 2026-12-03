@@ -1,8 +1,10 @@
 # Module boundaries and logical data model
 
-**Status:** proposed implementation structure. Names and relationships are
-logical, not Django model definitions, table names or frozen HTTP contracts.
-The agreed 0.3.0 design is detailed in [competition architecture](competitions.md).
+**Status:** logical module boundaries. Accounts, competitions and private
+REST resources are implemented through 0.3.0. Integration, experiments, workers,
+publication and frontend are planned. Names and relationships below are logical,
+not Django model definitions, table names or frozen HTTP contracts. See the
+[competition architecture](competitions.md) for the implemented source model.
 
 ## Application modules
 
@@ -51,8 +53,9 @@ erDiagram
 
 A revision preserves the exact historical inputs, not references to mutable rows
 that can change silently. The original competition may evolve without changing
-prior experiment inputs. Deletion, retention, sharing roles and anonymization
-implementation need a dedicated lifecycle design before real data is stored.
+prior experiment inputs. The private competition lifecycle and deletion
+constraints are implemented in 0.3.0. Experiment retention, sharing roles and
+anonymization still require dedicated design before publication.
 
 ## Native invariants at the application boundary
 

@@ -6,14 +6,18 @@ and accepted for application version 0.2.0. See the
 [backend acceptance record](../verification/backend-0.2.0.md). API version `v1`
 is independent of application and native wire versions. See
 [ADR 0008](../adr/0008-rest-api.md) and the [authentication contract](authentication.md).
+Application 0.3.0 extends API v1 with [private competition resources](competition-api.md)
+and [bounded historical imports](competition-import-v1.md); see the
+[competition acceptance record](../verification/competition-0.3.0.md).
 
 ## Resource conventions
 
 All application API paths start with `/api/v1/`, use trailing slashes and are
 same-origin in production. Unknown paths (including missing trailing slashes)
 return a JSON 404 instead of redirecting unsafe requests. New resources use
-DRF serializers and views with JSON-only parsing and rendering, Django session
-authentication and authenticated-by-default permissions. Public endpoints
+DRF serializers and views with bounded JSON parsing and rendering, Django
+session authentication and authenticated-by-default permissions. Historical
+imports use the separately documented bounded multipart profile. Public endpoints
 require an explicit permission exception. For new anonymous unsafe views,
 explicitly enforce Django CSRF protection; DRF SessionAuthentication alone does
 not protect anonymous requests. Preserve the existing Django auth views and
@@ -23,9 +27,11 @@ The strict DRF JSON parser accepts UTF-8, rejects duplicate object members,
 nonstandard JSON constants and floating-point overflow into infinity, and
 bounds ordinary input at 16 KiB. PR 5 reuses the strict implementation with a
 256 KiB limit for calendar replacement, score updates and explicit score
-corrections only. Future large import endpoints must choose a separate
-documented bounded parser. See [competition HTTP resources](competition-api.md). Django's legacy authentication parser retains its
-established 400 response for invalid bodies,
+corrections only. PR 6 adds a separate multipart import transport with a 2 MiB
+request limit and 64 KiB metadata limit; see the
+[implemented import contract](competition-import-v1.md) and
+[competition HTTP resources](competition-api.md). Django's legacy
+authentication parser retains its established 400 response for invalid bodies,
 including unsupported content types. DRF distinguishes 400 (invalid JSON or
 fields), 413 (oversized JSON) and 415 (unsupported media type). DRF resources
 return 406 when the requested representation is unavailable. Accept

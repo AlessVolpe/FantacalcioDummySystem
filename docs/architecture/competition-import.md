@@ -14,7 +14,8 @@ calendar XLSX layout below. Manual entry remains available through the same
 validated domain services. Do not add generic XLS, CSV, macro-enabled workbooks,
 remote URLs, provider credentials or scraping. The FDS import schema is
 application-owned; it is not the CRD request envelope or a result document.
-Specify its version, fields and examples in PR 6 and reject unknown fields.
+The implemented [v1 format contract](competition-import-v1.md) specifies its
+version, fields, examples and rejection of unknown fields.
 
 ## Observed provider layout
 
@@ -110,8 +111,10 @@ Parse an upload to a bounded typed candidate with explicit errors, source digest
 format/version, counts, score states and mapping proposals. Preview does not
 mutate competition source data. Require owner authorization both at preview
 and apply. Bind the confirmed candidate to the exact source file/digest, owner,
-competition and expected source version. Use a bounded short-lived preview or
-re-parse and verify the exact same bytes at apply; choose details in PR 6.
+competition and expected source version. The implemented signed, short-lived
+preview binds the source and confirmed plan; apply re-parses and verifies the
+source digest. See the
+[transport contract](competition-import-v1.md).
 
 Apply under the same aggregate lock as other source mutations. Validate all
 candidate records before writing. An initial import or explicit replacement

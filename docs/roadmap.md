@@ -32,7 +32,9 @@ Routine GitHub Actions dependency maintenance also landed in
 - Follow the current [automatic release procedure](releasing.md) for releases;
   do not manually create release tags.
 
-The current implementation milestone is **0.3.0: Competition management**.
+The competition management (0.3.0) implementation is verified. The next
+implementation milestone is **0.4.0: Native integration**, following successful
+0.3.0 release closure.
 See the [changelog](../CHANGELOG.md) for the foundation release records.
 
 ## Implementation milestones
@@ -73,27 +75,32 @@ independent of the milestone sequence ([ADR 0006](adr/0006-backend-stack.md)).
 
 ## 0.3.0: Competition management
 
-**Status:** architecture established in the milestone kickoff PR; implementation
-pending. See [competition architecture](architecture/competitions.md),
-[import contract](architecture/competition-import.md) and
-[acceptance procedure](verification/competition-0.3.0.md).
+**Status:** implementation complete and verified on Linux and Windows.
+Release closure advances package metadata to 0.3.0; the automatic source
+prerelease requires exact-release-commit verification. See the
+[competition architecture](architecture/competitions.md),
+[implemented import contract](architecture/competition-import-v1.md),
+[acceptance record](verification/competition-0.3.0.md) and
+[security review](verification/competition-security-review-0.3.0.md).
 
-| PR | Deliverable | Acceptance boundary |
-| --- | --- | --- |
-| 0 | Architecture and housekeeping | Record v0.2.0 publication; ADRs 0010–0012 and planned acceptance criteria |
-| 1 | Competition persistence and ownership | Seasonal private competition, lifecycle, owner-scoped service, migrations, extended guarded PostgreSQL fixture |
-| 2 | Teams and original calendar | Stable UUIDs, directed fixtures, explicit league-round and Serie A mappings, participation and cross-competition constraints |
-| 3 | Scores and rules | Exact integer tenths, pending/final semantics, complete rule configuration and validation |
-| 4 | Immutable revisions | Atomic canonical snapshots, declared sporting policy, provenance, digest, concurrency and immutability guarantees |
-| 5 | REST resources | Owner-scoped reads/writes, lifecycle actions, revisions, pagination, Problem Details, CSRF and generated OpenAPI |
-| 6 | Historical imports | Canonical FDS JSON and the supplied Fantagazzetta calendar XLSX layout, bounded preview/apply, explicit mapping and rollback |
-| 7 | Milestone verification | Fresh/forward migration, concurrency, property and authorization tests, security review and combined coverage |
-| 8 | Release closure | Actual acceptance evidence, documentation, version bump and automatic v0.3.0 publication |
+| PR (milestone sequence) | Deliverable | Acceptance boundary | Status |
+| --- | --- | --- | --- |
+| 0 | Architecture and housekeeping | v0.2.0 publication record; ADRs 0010–0012 | [#16](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/16) merged |
+| 1 | Competition persistence and ownership | Seasonal private competition, lifecycle, owner-scoped service and migrations | [#17](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/17) merged |
+| 2 | Teams and original calendar | Stable UUIDs, directed fixtures, round/day mapping and participation constraints | [#18](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/18) merged |
+| 3 | Scores and rules | Exact tenths, pending/final, complete rule configuration and validation | [#20](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/20) merged |
+| 4 | Immutable revisions | Atomic canonical snapshots, policy, provenance, digest and immutability | [#21](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/21) merged |
+| 5 | REST resources | Owner-scoped operations, version headers, pagination, CSRF, Problem Details and OpenAPI | [#22](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/22) merged |
+| 6 | Historical imports | Canonical FDS JSON and supported Fantagazzetta XLSX, bounded preview/apply, mapping and rollback | [#23](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/23) merged |
+| 7 | Milestone verification | Migration, concurrency, property, authorization and security review | [#24](https://github.com/AlessVolpe/FantacalcioDummySystem/pull/24) merged |
+| 8 | Release closure | Actual acceptance evidence, documentation, version bump and automatic v0.3.0 publication | Publication pending exact-commit workflow |
 
-Keep the package at 0.2.0 through implementation. CRD v3.1.4/wire 1.0 is the
-reference for snapshot semantics, not an executable dependency until 0.4.0.
-No native execution, ranking calculations, alternative calendar generation,
-background jobs or frontend implementation belongs to this milestone.
+The verified candidate passed 687 tests with 95% combined coverage (rounded)
+on both platforms. Application metadata advances from 0.2.0 to 0.3.0 without
+additional functionality. CRD v3.1.4/wire 1.0 remains the reference for snapshot
+semantics, not an executable dependency until 0.4.0. Native execution, ranking
+calculations, alternative calendar generation, background jobs and frontend
+implementation remain outside this milestone.
 
 Before beginning 0.4.0, review the target CRD release and its sporting-rule
 contract. Configurable championship points and ranking criteria (including
@@ -104,10 +111,9 @@ adapter. The CRD milestone and wire evolution are planned separately.
 
 ## Before implementation
 
-Resolve import scoring-basis confirmation and exact implementation details in
-0.3.0; supported native artifact and schema compatibility in 0.4.0; broker,
-retries, quotas and retention in
-0.5.0. Publication and anonymization requirements must be considered in the
+Import scoring-basis confirmation and the supported transport are resolved in
+0.3.0. Resolve the supported native artifact and schema compatibility in 0.4.0;
+resolve broker, retries, quotas and retention in 0.5.0. Publication and anonymization requirements must be considered in the
 data model early, even if public endpoints are deferred. Do not install all
 future dependencies in the foundation PR.
 

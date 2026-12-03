@@ -2,8 +2,10 @@
 
 The API is a transport over the owner-scoped competition services. See
 [competition architecture](competitions.md), [REST conventions](rest-api.md)
-and the generated [OpenAPI document](../openapi-v1.yaml). No database schema,
-native algorithm, dependency or application-version changes are required.
+and the generated [OpenAPI document](../openapi-v1.yaml). This document
+describes PR 5 resources; PR 6 adds the separate
+[historical import endpoints](competition-import-v1.md). Both sets are verified
+in the [0.3.0 acceptance record](../verification/competition-0.3.0.md).
 
 ## Routes
 

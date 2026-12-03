@@ -1,7 +1,8 @@
 # ADR 0012: Authorized competition imports
 
-**Status:** Accepted 2026-11-28; implementation introduced by PR 6; see the
-[implemented transport and format contract](../architecture/competition-import-v1.md).
+**Status:** Accepted 2026-11-28; implemented in PR 6, hardened and verified in
+PR 7. See the [implemented transport and format contract](../architecture/competition-import-v1.md)
+and [security review](../verification/competition-security-review-0.3.0.md).
 
 ## Context
 
