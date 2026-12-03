@@ -76,8 +76,9 @@ All four routes are owner-scoped under `/api/v1/competitions/{competition_id}/`:
 Both POST endpoints require `X-Expected-Source-Version`, session authentication
 and CSRF. Use plain CRLF multipart form-data with one `file` part and one
 `metadata` text part containing a strict UTF-8 JSON object. No duplicate,
-additional, nested or transfer-encoded parts. The original filename and MIME
-label are not trusted. Ordinary JSON and aggregate score/calendar limits remain
+additional, nested or transfer-encoded parts. Reject malformed or duplicate
+outer Content-Type parameters and malformed part headers. The original filename
+and MIME label are not trusted. Ordinary JSON and aggregate score/calendar limits remain
 16 KiB and 256 KiB. Multipart transport is limited to 2 MiB with an explicit
 Content-Length, and metadata to 64 KiB. Request buffering is checked before
 DRF session authentication can trigger Django's POST/CSRF parser; exact raw

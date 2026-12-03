@@ -130,6 +130,16 @@ upload handling, ZIP/XML attacks, formula/link non-execution, private source
 metadata, safe errors and dependency licensing/audits. No real user workbook,
 league URL, credentials or names should appear in committed fixtures.
 
+## PR 7 consolidated review
+
+See the separate [competition security review](competition-security-review-0.3.0.md)
+for the pinned PR 6 baseline, selected threat model, reproduced parser defects,
+remediation and consolidated test additions. Preserve both deterministic and
+exploratory profiles, guarded PostgreSQL migration/concurrency checks and
+independent manual-versus-import sporting-input equivalence. Treat the review's
+focused parser results as limited execution evidence; full locked local/CI
+results and final release acceptance remain to be recorded.
+
 ## Release evidence
 
 Run the same locked Ruff, strict mypy and Pyrefly, Django checks, OpenAPI drift, database-free

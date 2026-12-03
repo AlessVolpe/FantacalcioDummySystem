@@ -362,3 +362,52 @@ def test_late_import_failure_rolls_back_aggregate(
     assert Competition.objects.get().source_version == 1
     assert not Team.objects.exists() and not CompetitionImport.objects.exists()
     _upload(browser, route + "imports/apply/", raw, metadata, "1", 201)
+
+
+@pytest.mark.parametrize(
+    "metadata",
+    [
+        {},
+        {"format": "unknown"},
+        {"format": "fds-json-v1", "extra": True},
+        {"format": "fds-json-v1", "mapping": {}},
+        {"format": "fds-json-v1", "mapping": {"a": None, "b": "not-a-uuid"}},
+    ],
+)
+def test_invalid_preview_metadata_is_rejected_without_mutation(
+    metadata: dict[str, Any],
+) -> None:
+    browser = Client(enforce_csrf_checks=True)
+    _login(browser)
+    route = _draft(browser)
+    problem = _upload(
+        browser, route + "imports/preview/", _source(), metadata, "1", 400
+    )
+    assert problem["code"] == "validation_error"
+    assert Competition.objects.get().source_version == 1
+    assert not Team.objects.exists() and not CompetitionImport.objects.exists()
+
+
+@pytest.mark.parametrize("field", ["confirm_score_basis", "confirm_result_status"])
+def test_import_requires_both_explicit_confirmations(field: str) -> None:
+    browser = Client(enforce_csrf_checks=True)
+    _login(browser)
+    route = _draft(browser)
+    raw = _source()
+    mapping: dict[str, str | None] = {"a": None, "b": None}
+    preview = _upload(
+        browser,
+        route + "imports/preview/",
+        raw,
+        {"format": "fds-json-v1", "mapping": mapping},
+        "1",
+        200,
+    )
+    metadata = _apply_metadata(mapping, preview["preview_token"])
+    metadata[field] = False
+    problem = _upload(browser, route + "imports/apply/", raw, metadata, "1", 400)
+    assert problem["code"] == "validation_error"
+    assert Competition.objects.get().source_version == 1
+    assert not Team.objects.exists() and not CompetitionImport.objects.exists()
+    metadata[field] = True
+    _upload(browser, route + "imports/apply/", raw, metadata, "1", 201)
