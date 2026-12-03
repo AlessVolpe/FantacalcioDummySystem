@@ -1,9 +1,10 @@
 # Competition verification and security review: 0.3.0 PR 7
 
-**Status:** source review and candidate remediation; local combined coverage
-collected, full test and CI acceptance evidence pending. This is a selected application-level
+**Status:** source review and remediation merged in PR #24; full implementation
+verification passed on Linux and Windows. This is a selected application-level
 security review, not external penetration testing or ASVS certification.
-Application version remains 0.2.0. PR 8 records the final release evidence.
+See the [acceptance record](competition-0.3.0.md) for closure and publication
+status. The PR 7 baseline and focused execution evidence below are historical.
 
 ## Reviewed baseline and scope
 
@@ -149,9 +150,9 @@ cannot download missing locked dependencies (DNS failure) and lacks Django,
 Hypothesis, PostgreSQL and the strict type-checking tools. Therefore the
 full property, HTTP, migration and concurrency tests, strict lint/type checks,
 OpenAPI drift and combined coverage were not independently executed in that
-review environment. The maintainer must verify the full locked pipeline before
-merging; PR 8 records actual local and CI results rather than copying the
-baseline totals.
+review environment. The maintainer subsequently marked the full local
+verification checklist passed in PR #24; the exact merged implementation was
+also verified by both CI platforms, as recorded below and in the acceptance record.
 
 ### Maintainer-supplied local coverage
 
@@ -179,15 +180,30 @@ The final exported diff was checked against the exact post-PR 6 baseline and
 contains all 11 intended changed files, including the four new review/test
 files. Forward and reverse patch application and Git whitespace checks passed.
 The final diff matches the intended patches apart from formatting-only changes.
-Inclusion in the final commit, full local test counts, strict checks and
-cross-platform PR 7 CI results still require separate verification; they must
-not be inferred from coverage totals.
+Inclusion in the merged implementation has been verified against its exact
+Git tree. Full local test counts were not supplied; local coverage alone does
+not prove successful assertions. The merged-commit CI logs provide independent
+execution evidence.
+
+## Merged implementation verification
+
+PR #24 merged at [`c8c1e9c9bb4d5a138baaded3bc36e42936d5344d`](https://github.com/AlessVolpe/FantacalcioDummySystem/commit/c8c1e9c9bb4d5a138baaded3bc36e42936d5344d) on 2026-12-03.
+The [quality workflow](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009675028) passed 528 database-free
+and 159 PostgreSQL tests per platform, including the deterministic adversarial
+properties, authorization matrix, independent reconstruction, migration and
+controlled concurrency tests. Both strict checkers and OpenAPI validation
+passed. The [security workflow](https://github.com/AlessVolpe/FantacalcioDummySystem/actions/runs/47009674910) passed both
+dependency audits and secret scanning; scoped commit and release metadata
+checks also passed. All four reproduced findings are remediated, with no
+additional unresolved critical or high-severity finding demonstrated by this
+selected review. The [acceptance record](competition-0.3.0.md) records the exact
+jobs, coverage totals, artifact IDs and publication status.
 
 ## Residual risk and deferred scope
 
 - Application-level review is not an exhaustive external assessment or ASVS
-  compliance certification. The unexecuted tests are not yet evidence that
-  their asserted controls hold on the remediated tree.
+  compliance certification. Passing regression and property tests verify the
+  exercised cases, not the absence of unknown vulnerabilities.
 - Byte bounds and cooperative deadlines do not establish hard worker memory,
   network or CPU budgets. Deployment must enforce request limits before ASGI
   buffering, worker timeouts, rate/aggregate quotas and monitoring. Import
@@ -201,7 +217,7 @@ not be inferred from coverage totals.
 - Static native compatibility is not executable validation. CRD integration,
   alternative calendars, experiments, publication and frontend remain out of
   scope. Do not introduce native computations into these tests.
-- No numerical coverage gate, new dependency or release/version change is
-  introduced. Final acceptance must include the post-patch missing coverage,
-  seven required CI checks, exact revision/workflow/artifact IDs, and any
-  newly discovered findings or residual limitations.
+- PR 7 introduced no numerical coverage gate, new dependency or release/version
+  change. The release closure records implementation evidence and advances
+  application metadata only; exact release-commit verification and source
+  prerelease publication remain separate acceptance conditions.

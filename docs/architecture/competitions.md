@@ -3,7 +3,10 @@
 **Status:** PR 1 introduces competition persistence and owner-scoped services;
 PR 2 introduces teams and original calendars; PR 3 introduces scores, rules
 and full lifecycle services. PR 4 adds immutable revisions and sporting policy.
-PR 5 exposes [private REST resources](competition-api.md). PR 6 adds [authorized imports](competition-import-v1.md).
+PR 5 exposes [private REST resources](competition-api.md). PR 6 adds
+[authorized imports](competition-import-v1.md). PR 7 consolidates verification
+and hardens the import boundary; see the [acceptance record](../verification/competition-0.3.0.md)
+and [security review](../verification/competition-security-review-0.3.0.md).
 See [ADR 0010](../adr/0010-competition-ownership-and-lifecycle.md),
 [ADR 0011](../adr/0011-competition-data-and-revisions.md) and
 [ADR 0012](../adr/0012-authorized-competition-import.md).
@@ -237,9 +240,9 @@ checks do not guarantee native resolution or generator feasibility.
 
 The owner explicitly confirms that manual scores are raw observations before
 opponent-dependent adjustments. The confirmation may be revoked only in draft;
-PR 6 must explicitly resolve the basis of imported data before accepting it as
-confirmed. A locked validation report includes stable issue codes, observation
-counts and maximal contiguous finalized prefix. Activation requires a valid
+PR 6 requires explicit confirmation of the basis of imported scores before
+accepting them as confirmed. A locked validation report includes stable issue
+codes, observation counts and maximal contiguous finalized prefix. Activation requires a valid
 calendar, full matrix, confirmed raw basis and explicit rules; completion also
 requires every score to be FINAL. Reopen transitions completed to active with a
 reason. Transitions and their lifecycle events are atomic with a single source
@@ -319,7 +322,7 @@ fields are:
 | `score_basis` | `team_intrinsic_confirmed` (includes intrinsic bonuses, excludes opponent-dependent adjustments) |
 | `sporting_policy` | Null if unknown; otherwise `format_version`, `origin`, `championship_points` (`win`, `draw`, `loss`), ordered `ranking_criteria` |
 | `native_reference` | `engine` (`CRD`), `release` (`3.1.4`), `wire_version` (`1.0`), `policy_compatibility` |
-| `provenance` | `format_version` (1), `imports` (empty array until PR 6 defines evidence records) |
+| `provenance` | `format_version` (1), `imports` (empty or one effective evidence record; see the [import contract](competition-import-v1.md)) |
 
 Compatibility is a conservative static comparison of sporting policy only:
 `unknown_policy`, `reference_compatible` for the exact native reference

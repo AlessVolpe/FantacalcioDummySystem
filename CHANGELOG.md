@@ -5,13 +5,98 @@ are independent of Central Ranking Dogma's version sequence.
 
 ## [Unreleased]
 
-The current implementation milestone is 0.3.0 (Competition management).
-See the [roadmap](docs/roadmap.md) for its planned PR sequence and exit criteria.
+The next implementation milestone is 0.4.0 (Native integration). See the
+[roadmap](docs/roadmap.md) for its exit criteria. No unreleased changes are
+recorded by the 0.3.0 closure.
 
-- Record verified v0.2.0 publication and establish competition ownership,
-  source data, immutable revisions and authorized import ADRs.
-- Document the canonical FDS JSON and Fantagazzetta calendar XLSX import
-  scope, without introducing runtime code or dependencies.
+## [0.3.0] - Competition management
+
+The competition management milestone establishes authorized, reproducible
+historical source data and immutable revisions. All implementation PRs are
+merged; source prerelease publication is performed by
+[automatic release verification](docs/releasing.md) after the closure merge.
+No native engine execution or deployed research service is provided.
+
+### Added
+
+- Competition ownership, lifecycle, source data, immutable revision and
+  authorized import decisions in ADRs 0010–0012 ([#16][pr16]).
+- Private seasonal competitions, owner-scoped services, optimistic source
+  versions, lifecycle history and guarded PostgreSQL migration
+  ([#17][pr17]).
+- Stable team UUIDs, directed fixtures, explicit league-round/Serie A mapping,
+  participation constraints and historical 34/38-matchday bounds ([#18][pr18]).
+- Exact integer-tenths scores, pending/final distinctions, complete match
+  rules, confirmed intrinsic score basis and explicit audited corrections;
+  activation, completion and reopening ([#20][pr20]).
+- Atomic immutable JSONB revisions, canonical snapshot v1, SHA-256 content
+  identity, explicit sporting policy and conservative static CRD compatibility
+  classification ([#21][pr21]).
+- Private versioned competition REST resources, pagination, optimistic
+  version headers, lifecycle actions, canonical snapshot download and OpenAPI
+  contract ([#22][pr22]).
+- Bounded canonical FDS JSON and supported Fantagazzetta calendar XLSX
+  imports, strict multipart transport, explicit identity mapping, signed
+  preview/apply, confirmation, atomic reconciliation and evidence projection;
+  locked openpyxl and defusedxml dependencies and their development stubs
+  ([#23][pr23]).
+- Consolidated authorization, migration, adversarial property and controlled
+  concurrency tests; independent manual-versus-XLSX reconstruction and
+  dedicated security review ([#24][pr24]).
+
+### Changed
+
+- Extend the existing private REST and PostgreSQL test foundations to
+  competition resources while preserving account/session behavior.
+- Include matching historical import evidence in snapshot v1 without
+  modifying previously frozen documents ([#23][pr23]).
+- Update the pinned CI upload-artifact action from 7.0.1 to 7.0.2
+  ([#19][pr19]).
+- Advance application and locked editable package metadata to 0.3.0;
+  API v1, FDS snapshot v1, import formats and native wire versions remain
+  independent. Release closure introduces no runtime or dependency changes.
+
+### Security
+
+- Enforce owner-only access, including staff isolation and nested identifiers;
+  preserve CSRF and account eligibility checks, and serialize mutations with
+  account-first aggregate locking ([#17][pr17]–[#24][pr24]).
+- Bound upload size and ZIP/XML complexity; reject unsupported files,
+  external workbook references and executable formulas. Raw uploads, file
+  names and provider URLs are not retained ([#23][pr23]).
+- Correct corrupted DEFLATE and unsupported XML encoding error paths,
+  ambiguous multipart parameters and OOXML manifest validation; add targeted
+  adversarial regressions ([#24][pr24]).
+- Record findings, threat model, selected OWASP ASVS review areas and residual
+  deployment risks in the [competition security review](docs/verification/competition-security-review-0.3.0.md).
+  This is not a formal compliance assessment.
+
+### Verification
+
+- All implementation PRs merged. The post-merge candidate `c8c1e9c`
+  passed all seven required checks on 2026-12-03.
+- Linux and Windows each passed 528 database-free and 159 PostgreSQL tests,
+  strict mypy (133 source files), Pyrefly (zero errors, one suppression),
+  and OpenAPI consistency checks.
+- Both CI platforms report 3,956 of 4,092 statements executed (96.68%),
+  972 branch destinations, 110 partial branches and 95% combined coverage
+  (rounded). The maintainer's final local XML reports 860 covered branch
+  destinations and 95.10% combined coverage. No numerical gate is introduced.
+- Fresh and forward migrations, ownership and CSRF, bounded imports, rollback,
+  immutable revisions and both serial orders of critical import races passed
+  in the consolidated suites.
+- See the [competition acceptance record](docs/verification/competition-0.3.0.md)
+  for exact implementation evidence and release publication procedure.
+
+### Limitations
+
+- CRD v3.1.4/wire 1.0 remains a static design reference, not an installed
+  dependency or proof of native/provider equivalence. Native validation,
+  resolution, calendar generation and experimentation are deferred.
+- No frontend, collaboration, public sharing, automated provider collection
+  or production deployment is introduced. Deployment resource limits and
+  independent security assessment remain future work.
+- The next milestone is 0.4.0 (Native integration).
 
 ## [0.2.0] - Backend foundations
 
@@ -156,3 +241,12 @@ scaffold greeting. This version does not provide a deployable research service.
 [pr12]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/12
 [pr13]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/13
 [pr14]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/14
+[pr16]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/16
+[pr17]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/17
+[pr18]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/18
+[pr19]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/19
+[pr20]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/20
+[pr21]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/21
+[pr22]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/22
+[pr23]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/23
+[pr24]: https://github.com/AlessVolpe/FantacalcioDummySystem/pull/24

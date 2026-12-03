@@ -16,9 +16,9 @@ Supersede accepted decisions with linked records when changing them.
 | [0007](0007-identity-and-authentication.md) | Custom identity, public registration and session authentication | Authentication verified in #12 and #14 |
 | [0008](0008-rest-api.md) | RESTful API, OpenAPI and same-origin routing | API foundations verified in #13 and #14 |
 | [0009](0009-secrets-and-database-access.md) | Secret isolation and PostgreSQL role separation | Guard and configuration verified in #14; production roles pending |
-| [0010](0010-competition-ownership-and-lifecycle.md) | Seasonal competition identity, ownership and lifecycle | Accepted; implementation pending |
-| [0011](0011-competition-data-and-revisions.md) | Normalized source data and immutable JSONB revisions | Accepted; implementation pending |
-| [0012](0012-authorized-competition-import.md) | Canonical JSON and Fantagazzetta calendar XLSX imports | Accepted; implementation pending |
+| [0010](0010-competition-ownership-and-lifecycle.md) | Seasonal competition identity, ownership and lifecycle | Implemented in #17, #20, #22; verified in #24 |
+| [0011](0011-competition-data-and-revisions.md) | Normalized source data and immutable JSONB revisions | Implemented in #17–#23; verified in #24 |
+| [0012](0012-authorized-competition-import.md) | Canonical JSON and Fantagazzetta calendar XLSX imports | Implemented in #23; hardened and verified in #24 |
 
 Acceptance refers to the architectural direction established during project
 planning. Unresolved decisions are explicitly marked and should not be treated

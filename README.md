@@ -35,7 +35,7 @@
 
 ---
 
-**Current development status:** The 0.2.0 backend foundations are implemented and verified locally and in Linux/Windows CI; see the [backend acceptance record](docs/verification/backend-0.2.0.md). The [v0.2.0 source prerelease](https://github.com/AlessVolpe/FantacalcioDummySystem/releases/tag/v0.2.0) is published; the current milestone is [competition management](docs/architecture/competitions.md). The native engine is developed independently in [Central Ranking Dogma](https://github.com/AlessVolpe/CentralRankingDogma). The original Java implementation is preserved in [FantacalcioDummySystem-Deprecated](https://github.com/AlessVolpe/FantacalcioDummySystem-Deprecated). The architecture and application capabilities described below represent the intended direction of the rewrite, not an already operational web service.
+**Current development status:** The 0.3.0 competition management implementation is complete and verified on Linux and Windows; see the [competition acceptance record](docs/verification/competition-0.3.0.md) and [security review](docs/verification/competition-security-review-0.3.0.md). Release closure advances the application to 0.3.0; automatic source prerelease publication requires successful verification of the exact closure commit. The next implementation milestone is native integration (0.4.0). The native engine is developed independently in [Central Ranking Dogma](https://github.com/AlessVolpe/CentralRankingDogma). The original Java implementation is preserved in [FantacalcioDummySystem-Deprecated](https://github.com/AlessVolpe/FantacalcioDummySystem-Deprecated). Competition data management and private HTTP resources are implemented; experiments, frontend and production deployment remain planned.
 
 ## The vision
 
@@ -83,7 +83,7 @@ flowchart TB
     CLI --> CRD
 ```
 
-The diagram describes the **planned application architecture**. The native `crd-json` adapter is already implemented upstream; Django and the initial REST API are implemented; competition resources, React and background processing remain planned.
+The diagram describes the **target application architecture**. Django, PostgreSQL, authentication, private competition resources and historical imports are implemented. The native `crd-json` executable exists upstream; the FDS adapter, React and background processing remain planned.
 
 | Component | Responsibility | Repository |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ Explore the [application architecture](docs/architecture/system.md), [logical mo
 
 ## Development status
 
-The repository foundations (0.1.1) and backend implementation (0.2.0) milestones are complete. Each post-merge CI platform passed 292 tests with 98% combined coverage. The current implementation milestone is 0.3.0 (Competition management). The 0.2.0 source prerelease passed automatic release verification; this baseline is not a functional research web service.
+The repository foundations (0.1.1), backend foundations (0.2.0) and competition management (0.3.0) implementations are complete. Each post-PR 7 CI platform passed 687 tests with 95% combined coverage (rounded). The release closure is version and documentation only. Native integration (0.4.0) is next; this is not yet a functional research web service.
 
 - [x] Establish the separate Python repository and `uv` project scaffold.
 - [x] Preserve the previous Java implementation in a separate repository.
@@ -128,9 +128,11 @@ The repository foundations (0.1.1) and backend implementation (0.2.0) milestones
 - [x] Verify the [authentication lifecycle](docs/architecture/authentication.md) locally and in CI.
 - [x] Verify the [REST API foundations](docs/architecture/rest-api.md) locally and in CI.
 - [x] Complete [backend implementation acceptance](docs/verification/backend-0.2.0.md).
-- [ ] Finalize implementation-level domain models and API contracts.
-- [ ] Implement competition management and historical data import.
-- [ ] Integrate `crd-json` and background experiment execution.
+- [x] Implement the [competition source and immutable revision model](docs/architecture/competitions.md) and [private HTTP resources](docs/architecture/competition-api.md).
+- [x] Implement [authorized historical JSON and XLSX imports](docs/architecture/competition-import-v1.md).
+- [x] Complete [competition implementation acceptance](docs/verification/competition-0.3.0.md) and the [consolidated security review](docs/verification/competition-security-review-0.3.0.md).
+- [ ] Implement the FDS native adapter and verify its executable contract.
+- [ ] Implement persistent experiment lifecycle and background execution.
 - [ ] Implement statistical visualization, experiment inspection and publication.
 - [ ] Establish automated verification, deployment and comprehensive documentation.
 
@@ -138,7 +140,7 @@ See the [documentation index](docs/index.md), [backend foundations](docs/archite
 
 ### Quick start
 
-The installable Python package includes the initialized Django project. With `uv` installed:
+The installable Python package includes the Django project, account and competition applications, and private REST API. With `uv` installed:
 
 ```sh
 git clone https://github.com/AlessVolpe/FantacalcioDummySystem.git
@@ -155,7 +157,7 @@ For formatting, linting, static typing, tests, coverage and local Git hooks, see
 
 ## Reproducibility and limitations
 
-Each experiment is intended to preserve its competition revision, native engine identity, random seed, simulation count, generation settings and aggregate results. Retained individual calendars complement the aggregate statistics but do not replace them. Published results should preserve the applicable anonymization and data-redistribution constraints.
+Competition revisions already preserve canonical historical inputs, effective rules, declared sporting policy, provenance and content digest. Each future experiment is intended to preserve its competition revision, native engine identity, random seed, simulation count, generation settings and aggregate results. Retained individual calendars complement the aggregate statistics but do not replace them. Published results should preserve the applicable anonymization and data-redistribution constraints.
 
 Reproducibility is distinct from statistical representativeness. A seeded sampler can reproduce a sequence of generated calendars without sampling uniformly from the space of all valid calendars. Consequently, observed championship-winning and finishing-position frequencies describe the configured sampling procedure and must not be presented as universal probabilities of sporting success or a complete measure of luck.
 

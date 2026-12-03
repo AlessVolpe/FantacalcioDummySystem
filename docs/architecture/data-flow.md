@@ -1,6 +1,9 @@
 # Research data flow and experiment lifecycle
 
-**Status:** intended application behavior. Native operations are documented in
+**Status:** intended end-to-end research behavior. Private competition editing,
+historical imports and explicit revision freezing are implemented in 0.3.0;
+experiment dispatch, native calls and result persistence remain planned. Native
+operations are documented in
 [CRD JSON CLI v1](https://github.com/AlessVolpe/CentralRankingDogma/blob/master/docs/integration/json-cli-v1.md).
 
 ```mermaid

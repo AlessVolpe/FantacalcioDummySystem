@@ -11,6 +11,10 @@ See [ADR 0006](../adr/0006-backend-stack.md),
 [ADR 0008](../adr/0008-rest-api.md) and
 [ADR 0009](../adr/0009-secrets-and-database-access.md) for decisions and their rationale.
 
+The competition management implementation extends these foundations; see
+[competition architecture](competitions.md) and the
+[0.3.0 acceptance record](../verification/competition-0.3.0.md).
+
 ## Target package layout
 
 ```text
@@ -52,7 +56,8 @@ tests/
     tooling/
 ```
 
-The layout is a target, not a mandate to create empty folders. Preserve the
+The layout records the 0.2.0 foundation, not the complete 0.3.0 source tree.
+Preserve the
 existing package and CLI until a documented replacement is implemented.
 Django settings select environment-specific configuration; production must
 fail closed for missing mandatory secrets, allowed hosts and database settings.
@@ -159,5 +164,6 @@ strict typing and OpenAPI schema validation alongside quality/security workflows
 See the [milestone acceptance record](../verification/backend-0.2.0.md) for
 the verified revision, reproduction commands and measured coverage baseline.
 
-Celery, Redis, native execution, competition models and React remain out of
-scope until their planned implementation milestones.
+Competition models and private resources are implemented in 0.3.0. Celery,
+Redis, native execution and React remain out of scope until their planned
+implementation milestones.

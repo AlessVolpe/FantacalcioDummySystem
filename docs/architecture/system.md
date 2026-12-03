@@ -1,8 +1,9 @@
 # System architecture
 
 **Status:** target architecture. The [0.2.0 backend foundations](backend.md)
-are implemented and verified; the competition, native integration, experiment,
-frontend and deployment layers remain planned. See the [decision
+and [0.3.0 competition management](competitions.md) are implemented and
+verified; native integration, experiments, frontend and deployment remain
+planned. See the [decision
 register](../adr/README.md) for the status of individual choices.
 
 ## System boundaries
