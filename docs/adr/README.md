@@ -19,6 +19,7 @@ Supersede accepted decisions with linked records when changing them.
 | [0010](0010-competition-ownership-and-lifecycle.md) | Seasonal competition identity, ownership and lifecycle | Implemented in #17, #20, #22; verified in #24 |
 | [0011](0011-competition-data-and-revisions.md) | Normalized source data and immutable JSONB revisions | Implemented in #17–#23; verified in #24 |
 | [0012](0012-authorized-competition-import.md) | Canonical JSON and Fantagazzetta calendar XLSX imports | Implemented in #23; hardened and verified in #24 |
+| [0013](0013-cryptographic-agility.md) | Cryptographic agility and post-quantum readiness | Accepted direction; implementation and verification pending |
 
 Acceptance refers to the architectural direction established during project
 planning. Unresolved decisions are explicitly marked and should not be treated
