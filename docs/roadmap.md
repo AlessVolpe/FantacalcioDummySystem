@@ -49,7 +49,7 @@ See the [changelog](../CHANGELOG.md) for the foundation release records.
 | 0.7.0 | Research interface | Basic and advanced results, baseline comparisons, explicit partial status and bounded example inspection |
 | 0.8.0 | Publication and sharing | Authorized public projections, consistent anonymization and exports with provenance; privacy regression tests |
 | 0.9.0 | Deployment and validation | Reproducible Docker Compose deployment, Linux integration, backups/restores, operational limits and end-to-end tests |
-| 1.0.0 | First stable release | Documented independently deployable research application; supported versions and limitations, reproducibility and security review |
+| 1.0.0 | First stable release | Documented independently deployable research application; supported versions and limitations, reproducibility and security review; verified post-quantum readiness and cryptographic agility |
 
 ## 0.2.0: Backend foundations
 
@@ -108,6 +108,28 @@ head-to-head mini-tables) are priorities for provider-compatible experiments.
 The v1 snapshot can preserve policies that CRD v3.1.4 cannot execute. Do not
 silently downgrade them; native compatibility must be established by the
 adapter. The CRD milestone and wire evolution are planned separately.
+
+## Cross-cutting cryptographic agility and post-quantum readiness
+
+[ADR 0013](adr/0013-cryptographic-agility.md) establishes the accepted direction.
+Maintain the [cryptographic inventory](security/cryptographic-inventory.md),
+[threat model](security/post-quantum-threat-model.md) and
+[research case study](research/post-quantum-case-study.md). This adds no separate
+version milestone and does not reopen the 0.3.0 implementation baseline.
+
+| Milestone | Work and acceptance evidence |
+| --- | --- |
+| 0.4.0 | Complete source/dependency inventory, refine threat model, identify native artifact trust and acquisition boundaries; no cryptographic dependency added without a demonstrated need |
+| 0.5.0 | Define versioned manifest/provenance boundary, worker data minimization and broker/worker trust policy |
+| 0.6.0 | Isolated hybrid TLS prototype; client interoperability, actual negotiation and fallback tests |
+| 0.7.0 | Expose reproducibility and verification metadata where appropriate; do not imply unimplemented signing |
+| 0.8.0 | Implement and independently verify PQ research signatures, trust/key lifecycle and authorized privacy-preserving exports |
+| 0.9.0 | Deploy and test required hybrid TLS, encrypted backups and recovery, rotation, resource budgets, network trust boundaries and benchmarks |
+| 1.0.0 | Verify deployed controls, reproducible evidence, migration/rotation and residual classical dependencies; unresolved critical requirements block stable acceptance |
+
+Review algorithm standards and supported providers at the owning milestone.
+Hybrid key establishment does not imply PQ certificate authentication, and
+cryptography does not replace existing authorization or privacy requirements.
 
 ## Before implementation
 

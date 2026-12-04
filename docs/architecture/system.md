@@ -70,5 +70,13 @@ paths are enforced independently of the native limits. TLS, secret management,
 backup and restore, monitoring, and operational quotas are deployment acceptance
 criteria, not operational capabilities of the current backend foundation.
 
+[ADR 0013](../adr/0013-cryptographic-agility.md) establishes cryptographic
+agility and post-quantum readiness as prospective stable-release requirements.
+Inventory each cryptographic trust boundary; evaluate hybrid TLS key agreement
+separately from certificate authentication, backup key management and signed
+research manifests. Preserve canonical v1 snapshot identifiers and scientific
+PRNG independence. Concrete providers and deployment verification are deferred
+to their owning milestones.
+
 See [module boundaries](modules.md), [data flow](data-flow.md) and
 [ADR 0001](../adr/0001-system-architecture.md).

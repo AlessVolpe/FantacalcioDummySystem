@@ -13,6 +13,12 @@ evidence from automatic release publication. See [competition architecture](arch
 and the [security review](verification/competition-security-review-0.3.0.md).
 Native integration (0.4.0) is the next implementation milestone.
 
+[Cryptographic agility](adr/0013-cryptographic-agility.md) is a cross-cutting
+requirement for the subsequent milestones, not an implemented PQC capability.
+See the [inventory](security/cryptographic-inventory.md),
+[threat model](security/post-quantum-threat-model.md) and
+[case study](research/post-quantum-case-study.md).
+
 ## Reading paths
 
 | Audience | Documents |
